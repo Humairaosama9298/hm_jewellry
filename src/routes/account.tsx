@@ -63,7 +63,7 @@ function AccountPage() {
                   <p className="text-lg">{formatPrice(o.total)}</p>
                 </div>
                 <ul className="mt-3 space-y-1 text-sm">
-                  {o.items.map((i, idx) => (
+                  {o.items.map((i: { productName: string; quantity: number; priceAtPurchase: number }, idx: number) => (
                     <li key={idx} className="flex justify-between text-muted-foreground">
                       <span>
                         {i.productName} &times; {i.quantity}
