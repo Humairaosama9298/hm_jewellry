@@ -1,0 +1,74 @@
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
+import { login } from "@/lib/auth.functions";
+
+export const Route = createFileRoute("/auth/login")({
+  head: () => ({ meta: [{ title: "Sign in — HM Jewellery" }] }),
+  component: LoginPage,
+});
+
+function LoginPage() {
+  const router = useRouter();
+  const qc = useQueryClient();
+  const loginFn = useServerFn(login);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      await loginFn({ data: { email, password } });
+      await qc.invalidateQueries({ queryKey: ["me"] });
+      toast.success("Welcome back");
+      router.navigate({ to: "/account" });
+    } catch (err: any) {
+      toast.error(err?.message ?? "Could not sign in");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="mx-auto max-w-md px-4 py-16 md:px-6">
+      <h1 className="font-serif text-4xl">Sign in</h1>
+      <p className="mt-2 text-sm text-muted-foreground">
+        No account?{" "}
+        <Link to="/auth/register" className="text-gold hover:underline">
+          Register
+        </Link>
+      </p>
+      <form onSubmit={submit} className="mt-8 space-y-4">
+        <input
+          required
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="w-full border border-ink/30 bg-card px-3 py-3 focus:border-gold focus:outline-none"
+        />
+        <input
+          required
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          className="w-full border border-ink/30 bg-card px-3 py-3 focus:border-gold focus:outline-none"
+        />
+        <button
+          disabled={busy}
+          className="w-full border border-ink bg-ink py-3 text-sm uppercase tracking-widest text-ivory hover:bg-transparent hover:text-ink disabled:opacity-50"
+        >
+          {busy ? "Signing in…" : "Sign in"}
+        </button>
+      </form>
+      <p className="mt-6 text-xs text-muted-foreground">
+        Demo admin: <code>admin@hmjewellery.local</code> / <code>Admin!2345</code>
+      </p>
+    </div>
+  );
+}
