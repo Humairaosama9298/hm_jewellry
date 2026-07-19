@@ -1,0 +1,185 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+
+const addressSchema = z.object({
+  fullName: z.string().trim().min(1).max(100),
+  line1: z.string().trim().min(1).max(200),
+  line2: z.string().trim().max(200).optional().default(""),
+  city: z.string().trim().min(1).max(100),
+  state: z.string().trim().min(1).max(100),
+  postalCode: z.string().trim().min(1).max(20),
+  country: z.string().trim().min(1).max(100),
+});
+
+const createOrderSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        productId: z.string(),
+        quantity: z.number().int().min(1).max(20),
+      }),
+    )
+    .min(1),
+  shippingAddress: addressSchema,
+});
+
+export const createOrder = createServerFn({ method: "POST" })
+  .inputValidator((d) => createOrderSchema.parse(d))
+  .handler(async ({ data }) => {
+    const { getCurrentUser } = await import("@/server/session.server");
+    const user = await getCurrentUser();
+    if (!user) throw new Error("You must be signed in to check out.");
+    const { prisma } = await import("@/server/db.server");
+
+    const productIds = data.items.map((i) => i.productId);
+    const products = await prisma.product.findMany({ where: { id: { in: productIds } } });
+    const byId = new Map(products.map((p: any) => [p.id, p]));
+
+    let total = 0;
+    const itemsData = data.items.map((i) => {
+      const p = byId.get(i.productId);
+      if (!p) throw new Error("Product no longer available.");
+      const priceNum = Number(p.price);
+      total += priceNum * i.quantity;
+      return {
+        productId: i.productId,
+        quantity: i.quantity,
+        priceAtPurchase: p.price,
+      };
+    });
+
+    const order = await prisma.order.create({
+      data: {
+        userId: user.id,
+        total,
+        shippingAddress: data.shippingAddress,
+        items: { create: itemsData },
+      },
+    });
+    return { id: order.id, total };
+  });
+
+export const listMyOrders = createServerFn({ method: "GET" }).handler(async () => {
+  const { getCurrentUser } = await import("@/server/session.server");
+  const user = await getCurrentUser();
+  if (!user) return [];
+  const { prisma } = await import("@/server/db.server");
+  const orders = await prisma.order.findMany({
+    where: { userId: user.id },
+    orderBy: { createdAt: "desc" },
+    include: { items: { include: { product: true } } },
+  });
+  return orders.map((o: any) => ({
+    id: o.id,
+    status: o.status,
+    total: Number(o.total),
+    createdAt: o.createdAt.toISOString(),
+    items: o.items.map((i: any) => ({
+      productName: i.product?.name ?? "",
+      productSlug: i.product?.slug ?? "",
+      quantity: i.quantity,
+      priceAtPurchase: Number(i.priceAtPurchase),
+    })),
+  }));
+});
+
+async function requireAdmin() {
+  const { getCurrentUser } = await import("@/server/session.server");
+  const user = await getCurrentUser();
+  if (!user || user.role !== "ADMIN") throw new Error("Forbidden");
+  return user;
+}
+
+export const adminListOrders = createServerFn({ method: "GET" }).handler(async () => {
+  await requireAdmin();
+  const { prisma } = await import("@/server/db.server");
+  const orders = await prisma.order.findMany({
+    orderBy: { createdAt: "desc" },
+    include: { user: true, items: true },
+    take: 200,
+  });
+  return orders.map((o: any) => ({
+    id: o.id,
+    status: o.status,
+    total: Number(o.total),
+    createdAt: o.createdAt.toISOString(),
+    itemCount: o.items.length,
+    customerName: o.user.name,
+    customerEmail: o.user.email,
+  }));
+});
+
+export const adminUpdateOrderStatus = createServerFn({ method: "POST" })
+  .inputValidator((d) =>
+    z
+      .object({
+        id: z.string(),
+        status: z.enum(["PENDING", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"]),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const { prisma } = await import("@/server/db.server");
+    await prisma.order.update({ where: { id: data.id }, data: { status: data.status } });
+    return { ok: true };
+  });
+
+export const adminListCustomers = createServerFn({ method: "GET" }).handler(async () => {
+  await requireAdmin();
+  const { prisma } = await import("@/server/db.server");
+  const users = await prisma.user.findMany({
+    where: { role: "CUSTOMER" },
+    orderBy: { createdAt: "desc" },
+    include: { _count: { select: { orders: true } } },
+  });
+  return users.map((u: any) => ({
+    id: u.id,
+    name: u.name,
+    email: u.email,
+    createdAt: u.createdAt.toISOString(),
+    orderCount: u._count.orders,
+  }));
+});
+
+export const adminStats = createServerFn({ method: "GET" }).handler(async () => {
+  await requireAdmin();
+  const { prisma } = await import("@/server/db.server");
+  const [orders, productCount, customerCount, lowStock] = await Promise.all([
+    prisma.order.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 100,
+    }),
+    prisma.product.count(),
+    prisma.user.count({ where: { role: "CUSTOMER" } }),
+    prisma.product.findMany({
+      where: { stockQuantity: { lte: 5 } },
+      orderBy: { stockQuantity: "asc" },
+      take: 10,
+      select: { id: true, name: true, slug: true, stockQuantity: true },
+    }),
+  ]);
+  const totalRevenue = orders.reduce((sum: number, o: any) => sum + Number(o.total), 0);
+
+  // Revenue per day (last 14 days)
+  const now = new Date();
+  const days: { date: string; revenue: number }[] = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    days.push({ date: key, revenue: 0 });
+  }
+  for (const o of orders) {
+    const key = new Date(o.createdAt).toISOString().slice(0, 10);
+    const bucket = days.find((d) => d.date === key);
+    if (bucket) bucket.revenue += Number(o.total);
+  }
+  return {
+    totalOrders: orders.length,
+    totalRevenue,
+    productCount,
+    customerCount,
+    lowStock,
+    revenueByDay: days,
+  };
+});
