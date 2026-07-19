@@ -73,14 +73,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "HM Jewellery — Timeless fine jewellery" },
       {
         property: "og:description",
-        content: "Hand-finished fine jewellery. Rings, necklaces, earrings, bracelets and watches.",
+        content: "HM Jewellery — hand-finished rings, necklaces, earrings, bracelets and watches in gold, silver, platinum and diamond.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "HM Jewellery — Timeless fine jewellery" },
+      { name: "twitter:description", content: "HM Jewellery — hand-finished rings, necklaces, earrings, bracelets and watches in gold, silver, platinum and diamond." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/3327eafa-c662-44ec-8997-09f6484222f9" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/3327eafa-c662-44ec-8997-09f6484222f9" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       {
