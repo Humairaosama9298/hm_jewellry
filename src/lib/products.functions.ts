@@ -125,10 +125,10 @@ export const adminUpsertProduct = createServerFn({ method: "POST" })
     await requireAdmin();
     const { prisma } = await import("@/server/db.server");
     const { id, ...rest } = data;
-    if (id) {
-      return prisma.product.update({ where: { id }, data: rest });
-    }
-    return prisma.product.create({ data: rest });
+    const saved = id
+      ? await prisma.product.update({ where: { id }, data: rest })
+      : await prisma.product.create({ data: rest });
+    return { id: saved.id, slug: saved.slug };
   });
 
 export const adminDeleteProduct = createServerFn({ method: "POST" })
@@ -159,8 +159,10 @@ export const adminUpsertCategory = createServerFn({ method: "POST" })
     await requireAdmin();
     const { prisma } = await import("@/server/db.server");
     const { id, ...rest } = data;
-    if (id) return prisma.category.update({ where: { id }, data: rest });
-    return prisma.category.create({ data: rest });
+    const saved = id
+      ? await prisma.category.update({ where: { id }, data: rest })
+      : await prisma.category.create({ data: rest });
+    return { id: saved.id, slug: saved.slug, name: saved.name };
   });
 
 export const adminDeleteCategory = createServerFn({ method: "POST" })
