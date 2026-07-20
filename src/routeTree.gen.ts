@@ -18,6 +18,7 @@ import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
+import { Route as AdminContactInquiriesRouteImport } from './routes/admin.contact-inquiries'
 import { Route as AdminCustomersRouteImport } from './routes/admin.customers'
 import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
 import { Route as AdminProductsRouteImport } from './routes/admin.products'
@@ -72,6 +73,11 @@ const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
   path: '/categories',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminContactInquiriesRoute = AdminContactInquiriesRouteImport.update({
+  id: '/contact-inquiries',
+  path: '/contact-inquiries',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminCustomersRoute = AdminCustomersRouteImport.update({
   id: '/customers',
   path: '/customers',
@@ -122,6 +128,7 @@ export interface FileRoutesByFullPath {
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/contact-inquiries': typeof AdminContactInquiriesRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/contact-inquiries': typeof AdminContactInquiriesRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
@@ -160,6 +168,7 @@ export interface FileRoutesById {
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/contact-inquiries': typeof AdminContactInquiriesRoute
   '/admin/customers': typeof AdminCustomersRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
@@ -181,6 +190,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/contact'
     | '/admin/categories'
+    | '/admin/contact-inquiries'
     | '/admin/customers'
     | '/admin/orders'
     | '/admin/products'
@@ -199,6 +209,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/contact'
     | '/admin/categories'
+    | '/admin/contact-inquiries'
     | '/admin/customers'
     | '/admin/orders'
     | '/admin/products'
@@ -218,6 +229,7 @@ export interface FileRouteTypes {
     | '/checkout'
     | '/contact'
     | '/admin/categories'
+    | '/admin/contact-inquiries'
     | '/admin/customers'
     | '/admin/orders'
     | '/admin/products'
@@ -309,6 +321,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCategoriesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/contact-inquiries': {
+      id: '/admin/contact-inquiries'
+      path: '/contact-inquiries'
+      fullPath: '/admin/contact-inquiries'
+      preLoaderRoute: typeof AdminContactInquiriesRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/customers': {
       id: '/admin/customers'
       path: '/customers'
@@ -370,6 +389,7 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminCategoriesRoute: typeof AdminCategoriesRoute
+  AdminContactInquiriesRoute: typeof AdminContactInquiriesRoute
   AdminCustomersRoute: typeof AdminCustomersRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
   AdminProductsRoute: typeof AdminProductsRoute
@@ -378,6 +398,7 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminCategoriesRoute: AdminCategoriesRoute,
+  AdminContactInquiriesRoute: AdminContactInquiriesRoute,
   AdminCustomersRoute: AdminCustomersRoute,
   AdminOrdersRoute: AdminOrdersRoute,
   AdminProductsRoute: AdminProductsRoute,

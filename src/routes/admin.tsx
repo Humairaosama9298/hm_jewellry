@@ -29,6 +29,7 @@ function AdminLayout() {
     { to: "/admin/categories", label: "Categories" },
     { to: "/admin/orders", label: "Orders" },
     { to: "/admin/customers", label: "Customers" },
+    { to: "/admin/contact-inquiries", label: "Contact Inquiries" },
   ] as const;
 
   return (
