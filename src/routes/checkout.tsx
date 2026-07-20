@@ -31,7 +31,7 @@ function CheckoutPage() {
     city: "",
     state: "",
     postalCode: "",
-    country: "United Kingdom",
+    country: "Pakistan",
   });
 
   if (isLoading) {

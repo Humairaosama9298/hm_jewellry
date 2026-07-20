@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { listProducts, listCategories, adminUpsertProduct, adminDeleteProduct } from "@/lib/products.functions";
+import { adminUploadImages } from "@/lib/upload.functions";
 import { formatPrice } from "@/lib/format";
 
 export const Route = createFileRoute("/admin/products")({ component: AdminProducts });
@@ -39,6 +40,7 @@ function AdminProducts() {
   const catsFn = useServerFn(listCategories);
   const saveFn = useServerFn(adminUpsertProduct);
   const delFn = useServerFn(adminDeleteProduct);
+  const uploadFn = useServerFn(adminUploadImages);
 
   const { data: products } = useQuery({
     queryKey: ["admin-products"],
@@ -47,18 +49,55 @@ function AdminProducts() {
   const { data: cats } = useQuery({ queryKey: ["categories"], queryFn: () => catsFn() });
 
   const [editing, setEditing] = useState<Form | null>(null);
-  const [imgInput, setImgInput] = useState("");
+  const [pendingFiles, setPendingFiles] = useState<{ file: File; preview: string }[]>([]);
+  const [uploading, setUploading] = useState(false);
+
+  function toBase64(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = reader.result as string;
+        resolve(result.split(",")[1]);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
     if (!editing) return;
     try {
-      await saveFn({ data: editing });
+      setUploading(true);
+
+      let uploadedPaths: string[] = [];
+      if (pendingFiles.length > 0) {
+        const imagesData = await Promise.all(
+          pendingFiles.map(async (pf) => ({
+            name: pf.file.name,
+            base64: await toBase64(pf.file),
+            type: pf.file.type,
+          })),
+        );
+        const result = await uploadFn({ data: { images: imagesData } });
+        uploadedPaths = result.paths;
+      }
+
+      const finalImages = editing.images.map((img) => {
+        const idx = pendingFiles.findIndex((pf) => pf.preview === img);
+        if (idx !== -1 && uploadedPaths[idx]) return uploadedPaths[idx];
+        return img;
+      });
+
+      await saveFn({ data: { ...editing, images: finalImages } });
       toast.success("Saved");
       setEditing(null);
+      setPendingFiles([]);
       qc.invalidateQueries({ queryKey: ["admin-products"] });
     } catch (err: any) {
       toast.error(err?.message ?? "Save failed");
+    } finally {
+      setUploading(false);
     }
   }
 
@@ -134,7 +173,7 @@ function AdminProducts() {
       </div>
 
       {editing ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4" onClick={() => setEditing(null)}>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4" onClick={() => { pendingFiles.forEach((pf) => URL.revokeObjectURL(pf.preview)); setPendingFiles([]); setEditing(null); }}>
           <form
             onClick={(e) => e.stopPropagation()}
             onSubmit={save}
@@ -169,36 +208,46 @@ function AdminProducts() {
                 />
               </label>
               <label className="text-sm sm:col-span-2">
-                <span className="mb-1 block text-xs uppercase tracking-wider text-muted-foreground">Images (URLs)</span>
-                <div className="flex gap-2">
-                  <input value={imgInput} onChange={(e) => setImgInput(e.target.value)} className="flex-1 border border-ink/30 bg-ivory px-3 py-2" placeholder="https://…" />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (imgInput) {
-                        setEditing({ ...editing, images: [...editing.images, imgInput] });
-                        setImgInput("");
-                      }
-                    }}
-                    className="border border-ink px-4 text-sm"
-                  >
-                    Add
-                  </button>
-                </div>
-                <ul className="mt-2 space-y-1 text-xs text-muted-foreground">
-                  {editing.images.map((u, i) => (
-                    <li key={i} className="flex justify-between gap-2">
-                      <span className="truncate">{u}</span>
+                <span className="mb-1 block text-xs uppercase tracking-wider text-muted-foreground">Images</span>
+                <div className="flex flex-wrap gap-3">
+                  {editing.images.map((img, i) => (
+                    <div key={i} className="group relative h-24 w-24 overflow-hidden border border-ink/20">
+                      <img src={img} alt="" className="h-full w-full object-cover" />
                       <button
                         type="button"
-                        onClick={() => setEditing({ ...editing, images: editing.images.filter((_, j) => j !== i) })}
-                        className="text-destructive"
+                        onClick={() => {
+                          setEditing({ ...editing, images: editing.images.filter((_, j) => j !== i) });
+                          setPendingFiles((prev) => prev.filter((pf) => pf.preview !== img));
+                        }}
+                        className="absolute right-1 top-1 hidden h-5 w-5 items-center justify-center rounded-full bg-destructive text-xs text-white group-hover:flex"
                       >
-                        remove
+                        ✕
                       </button>
-                    </li>
+                    </div>
                   ))}
-                </ul>
+                  <label className="flex h-24 w-24 cursor-pointer items-center justify-center border border-dashed border-ink/30 text-2xl text-muted-foreground hover:border-ink/60">
+                    +
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      className="hidden"
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files ?? []);
+                        const newEntries = files.map((file) => ({
+                          file,
+                          preview: URL.createObjectURL(file),
+                        }));
+                        setPendingFiles((prev) => [...prev, ...newEntries]);
+                        setEditing((prev) => ({
+                          ...prev,
+                          images: [...prev.images, ...newEntries.map((e) => e.preview)],
+                        }));
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                </div>
               </label>
               <label className="flex items-center gap-2 text-sm sm:col-span-2">
                 <input
@@ -210,11 +259,22 @@ function AdminProducts() {
               </label>
             </div>
             <div className="mt-6 flex justify-end gap-2">
-              <button type="button" onClick={() => setEditing(null)} className="border border-ink/30 px-4 py-2 text-sm">
+              <button
+                type="button"
+                onClick={() => {
+                  pendingFiles.forEach((pf) => URL.revokeObjectURL(pf.preview));
+                  setPendingFiles([]);
+                  setEditing(null);
+                }}
+                className="border border-ink/30 px-4 py-2 text-sm"
+              >
                 Cancel
               </button>
-              <button className="border border-ink bg-ink px-4 py-2 text-sm uppercase tracking-wider text-ivory">
-                Save
+              <button
+                disabled={uploading}
+                className="border border-ink bg-ink px-4 py-2 text-sm uppercase tracking-wider text-ivory disabled:opacity-50"
+              >
+                {uploading ? "Uploading…" : "Save"}
               </button>
             </div>
           </form>

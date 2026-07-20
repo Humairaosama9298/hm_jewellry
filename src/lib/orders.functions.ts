@@ -24,7 +24,7 @@ const createOrderSchema = z.object({
 });
 
 export const createOrder = createServerFn({ method: "POST" })
-  .inputValidator((d) => createOrderSchema.parse(d))
+  .validator((d) => createOrderSchema.parse(d))
   .handler(async ({ data }) => {
     const { getCurrentUser } = await import("@/server/session.server");
     const user = await getCurrentUser();
@@ -110,7 +110,7 @@ export const adminListOrders = createServerFn({ method: "GET" }).handler(async (
 });
 
 export const adminUpdateOrderStatus = createServerFn({ method: "POST" })
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         id: z.string(),

@@ -33,8 +33,8 @@ export function Footer() {
         <div>
           <h5 className="mb-3 text-xs font-medium uppercase tracking-wider">Visit</h5>
           <p className="text-sm text-muted-foreground">
-            27 Bond Street<br />
-            London, W1S 4AQ
+            Green Town<br />
+            Lahore, Pakistan
           </p>
         </div>
       </div>

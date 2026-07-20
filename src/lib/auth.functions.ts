@@ -13,7 +13,7 @@ const loginSchema = z.object({
 });
 
 export const register = createServerFn({ method: "POST" })
-  .inputValidator((d) => registerSchema.parse(d))
+  .validator((d) => registerSchema.parse(d))
   .handler(async ({ data }) => {
     const { prisma } = await import("@/server/db.server");
     const bcrypt = (await import("bcryptjs")).default;
@@ -34,7 +34,7 @@ export const register = createServerFn({ method: "POST" })
   });
 
 export const login = createServerFn({ method: "POST" })
-  .inputValidator((d) => loginSchema.parse(d))
+  .validator((d) => loginSchema.parse(d))
   .handler(async ({ data }) => {
     const { prisma } = await import("@/server/db.server");
     const bcrypt = (await import("bcryptjs")).default;

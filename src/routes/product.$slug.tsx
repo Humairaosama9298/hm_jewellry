@@ -1,10 +1,14 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
-import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
+import { useSuspenseQuery, queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Heart } from "lucide-react";
 import { getProduct } from "@/lib/products.functions";
+import { getMe } from "@/lib/auth.functions";
 import { useCart } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/format";
+import { addToWishlist, removeFromWishlist, listWishlist } from "@/lib/wishlist.functions";
 
 export const Route = createFileRoute("/product/$slug")({
   loader: async ({ context, params }) => {
@@ -27,6 +31,7 @@ export const Route = createFileRoute("/product/$slug")({
 });
 
 function ProductPage() {
+  const qc = useQueryClient();
   const { slug } = Route.useParams();
   const { data: product } = useSuspenseQuery(
     queryOptions({
@@ -36,6 +41,36 @@ function ProductPage() {
   );
   const [activeImg, setActiveImg] = useState(0);
   const add = useCart((s) => s.add);
+  const getMeFn = useServerFn(getMe);
+  const { data: user } = useQuery({ queryKey: ["me"], queryFn: () => getMeFn(), staleTime: 60_000 });
+  const addWlFn = useServerFn(addToWishlist);
+  const removeWlFn = useServerFn(removeFromWishlist);
+  const listWlFn = useServerFn(listWishlist);
+  const { data: wishlist } = useQuery({
+    queryKey: ["wishlist"],
+    queryFn: () => listWlFn(),
+    enabled: !!user,
+  });
+  const isWishlisted = wishlist?.some((w) => w.productId === product?.id) ?? false;
+
+  async function toggleWishlist() {
+    if (!user) {
+      toast.error("Sign in to save pieces to your wishlist.");
+      return;
+    }
+    try {
+      if (isWishlisted) {
+        await removeWlFn({ data: { productId: product!.id } });
+        toast.success("Removed from saved");
+      } else {
+        await addWlFn({ data: { productId: product!.id } });
+        toast.success("Saved to wishlist");
+      }
+      qc.invalidateQueries({ queryKey: ["wishlist"] });
+    } catch (err: any) {
+      toast.error(err?.message ?? "Could not update wishlist");
+    }
+  }
 
   if (!product) return null;
 
@@ -110,6 +145,17 @@ function ProductPage() {
               className="w-full border border-ink bg-ink py-4 text-sm uppercase tracking-widest text-ivory transition-colors hover:bg-transparent hover:text-ink disabled:opacity-40"
             >
               Add to bag
+            </button>
+            <button
+              onClick={toggleWishlist}
+              className={`flex w-full items-center justify-center gap-2 border py-3 text-sm uppercase tracking-wider transition-colors ${
+                isWishlisted
+                  ? "border-gold bg-gold/10 text-gold"
+                  : "border-ink/30 text-muted-foreground hover:border-gold hover:text-gold"
+              }`}
+            >
+              <Heart className={`h-4 w-4 ${isWishlisted ? "fill-gold" : ""}`} />
+              {isWishlisted ? "Saved" : "Save to wishlist"}
             </button>
           </div>
 

@@ -11,11 +11,15 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "postinstall": "prisma generate",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
     "db:push": "prisma db push --accept-data-loss",
     "db:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
+    "@oslojs/crypto": "^1.0.1",
+    "@oslojs/encoding": "^1.1.0",
     "@prisma/adapter-neon": "6",
     "@prisma/client": "6",
     "@radix-ui/react-accordion": "^1.2.12",

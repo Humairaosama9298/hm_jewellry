@@ -4,7 +4,7 @@ export const Route = createFileRoute("/about")({
   head: () => ({
     meta: [
       { title: "About — HM Jewellery" },
-      { name: "description", content: "The story of HM Jewellery — a London atelier crafting fine jewellery since 1978." },
+      { name: "description", content: "The story of HM Jewellery — a Lahore atelier crafting fine jewellery since 1978." },
     ],
   }),
   component: AboutPage,
@@ -17,12 +17,12 @@ function AboutPage() {
       <h1 className="mt-2 font-serif text-5xl">Made by hand,<br /><span className="italic">worn forever.</span></h1>
       <div className="mt-10 space-y-6 leading-relaxed text-foreground/90">
         <p>
-          HM Jewellery began in 1978 as a small atelier off Bond Street, dedicated to the
+          HM Jewellery began in 1978 as a small atelier in Green Town, Lahore, dedicated to the
           idea that a piece of jewellery should tell a story — one of intention, craft, and
           the moment it was made.
         </p>
         <p>
-          Nearly five decades later, every collection is still designed in London and
+          Nearly five decades later, every collection is still designed in our Lahore atelier and
           hand-finished by our master jewellers. We work only with recycled precious
           metals and traceable stones, and every setting is inspected under loupe before
           it leaves the workshop.

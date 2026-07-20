@@ -26,6 +26,7 @@ function AdminLayout() {
   const nav = [
     { to: "/admin", label: "Overview" },
     { to: "/admin/products", label: "Products" },
+    { to: "/admin/categories", label: "Categories" },
     { to: "/admin/orders", label: "Orders" },
     { to: "/admin/customers", label: "Customers" },
   ] as const;

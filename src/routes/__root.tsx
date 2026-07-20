@@ -79,8 +79,8 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "HM Jewellery — Timeless fine jewellery" },
       { name: "twitter:description", content: "HM Jewellery — hand-finished rings, necklaces, earrings, bracelets and watches in gold, silver, platinum and diamond." },
-      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/3327eafa-c662-44ec-8997-09f6484222f9" },
-      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/3327eafa-c662-44ec-8997-09f6484222f9" },
+      { property: "og:image", content: "/images/logo.png" },
+      { name: "twitter:image", content: "/images/logo.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

@@ -44,7 +44,7 @@ const listSchema = z.object({
 });
 
 export const listProducts = createServerFn({ method: "GET" })
-  .inputValidator((d: unknown) => listSchema.parse(d ?? {}))
+  .validator((d: unknown) => listSchema.parse(d ?? {}))
   .handler(async ({ data }) => {
     const { prisma } = await import("@/server/db.server");
     const where: any = {};
@@ -74,7 +74,7 @@ export const listProducts = createServerFn({ method: "GET" })
   });
 
 export const getProduct = createServerFn({ method: "GET" })
-  .inputValidator((d: unknown) => z.object({ slug: z.string() }).parse(d))
+  .validator((d: unknown) => z.object({ slug: z.string() }).parse(d))
   .handler(async ({ data }) => {
     const { prisma } = await import("@/server/db.server");
     const p = await prisma.product.findUnique({
@@ -107,7 +107,7 @@ const upsertSchema = z.object({
   price: z.number().positive().max(1000000),
   material: z.string().trim().min(1).max(60),
   categoryId: z.string(),
-  images: z.array(z.string().url().max(1000)).max(10),
+  images: z.array(z.string().min(1).max(1000)).max(10),
   stockQuantity: z.number().int().min(0),
   isFeatured: z.boolean(),
 });
@@ -120,7 +120,7 @@ async function requireAdmin() {
 }
 
 export const adminUpsertProduct = createServerFn({ method: "POST" })
-  .inputValidator((d) => upsertSchema.parse(d))
+  .validator((d) => upsertSchema.parse(d))
   .handler(async ({ data }) => {
     await requireAdmin();
     const { prisma } = await import("@/server/db.server");
@@ -132,7 +132,7 @@ export const adminUpsertProduct = createServerFn({ method: "POST" })
   });
 
 export const adminDeleteProduct = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ id: z.string() }).parse(d))
+  .validator((d) => z.object({ id: z.string() }).parse(d))
   .handler(async ({ data }) => {
     await requireAdmin();
     const { prisma } = await import("@/server/db.server");
@@ -141,7 +141,7 @@ export const adminDeleteProduct = createServerFn({ method: "POST" })
   });
 
 export const adminUpsertCategory = createServerFn({ method: "POST" })
-  .inputValidator((d) =>
+  .validator((d) =>
     z
       .object({
         id: z.string().optional(),
@@ -166,10 +166,13 @@ export const adminUpsertCategory = createServerFn({ method: "POST" })
   });
 
 export const adminDeleteCategory = createServerFn({ method: "POST" })
-  .inputValidator((d) => z.object({ id: z.string() }).parse(d))
+  .validator((d) => z.object({ id: z.string() }).parse(d))
   .handler(async ({ data }) => {
     await requireAdmin();
     const { prisma } = await import("@/server/db.server");
+    const productCount = await prisma.product.count({ where: { categoryId: data.id } });
+    if (productCount > 0)
+      throw new Error(`Cannot delete category: ${productCount} product(s) still assigned to it.`);
     await prisma.category.delete({ where: { id: data.id } });
     return { ok: true };
   });

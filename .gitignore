@@ -31,3 +31,12 @@ dist-ssr
 *.sln
 *.sw?
 prisma/generated/
+.env
+.env.local
+*.afterpull
+
+# Temp / dev files
+dev-output.txt
+test-*.cjs
+test-*.js
+truncate.sql

@@ -1,4 +1,6 @@
-import { PrismaClient } from "../../prisma/generated/client/index.js";
+import { createRequire } from "module";
+const _require = createRequire(import.meta.url);
+const { PrismaClient } = _require("../../prisma/generated/client/index.js");
 import { PrismaNeon } from "@prisma/adapter-neon";
 
 declare global {

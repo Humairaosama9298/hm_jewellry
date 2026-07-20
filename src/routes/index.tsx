@@ -60,14 +60,14 @@ function HomePage() {
           <div className="relative">
             <div className="aspect-[4/5] overflow-hidden border border-ink/20 bg-secondary">
               <img
-                src="https://images.unsplash.com/photo-1515377905703-c4788e51af15?w=1200"
+                src="/images/banners/banner_1.jpg"
                 alt="Featured HM Jewellery piece"
                 className="h-full w-full object-cover"
               />
             </div>
             <div className="absolute -bottom-6 -left-6 hidden border border-ink bg-ivory px-6 py-4 md:block">
               <p className="text-xs uppercase tracking-widest text-muted-foreground">Since 1978</p>
-              <p className="font-serif text-lg">Handcrafted in London</p>
+              <p className="font-serif text-lg">Handcrafted in Lahore</p>
             </div>
           </div>
         </div>
