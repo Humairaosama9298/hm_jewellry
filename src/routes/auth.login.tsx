@@ -66,9 +66,7 @@ function LoginPage() {
           {busy ? "Signing in…" : "Sign in"}
         </button>
       </form>
-      <p className="mt-6 text-xs text-muted-foreground">
-        Demo admin: <code>admin@hmjewellery.local</code> / <code>Admin!2345</code>
-      </p>
+
     </div>
   );
 }

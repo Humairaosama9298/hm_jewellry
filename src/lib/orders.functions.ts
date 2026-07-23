@@ -11,6 +11,8 @@ const addressSchema = z.object({
   country: z.string().trim().min(1).max(100),
 });
 
+const PAYMENT_METHODS = ["COD", "JAZZCASH", "EASYPAISA", "BANK_TRANSFER"] as const;
+
 const createOrderSchema = z.object({
   items: z
     .array(
@@ -21,6 +23,7 @@ const createOrderSchema = z.object({
     )
     .min(1),
   shippingAddress: addressSchema,
+  paymentMethod: z.enum(PAYMENT_METHODS),
 });
 
 export const createOrder = createServerFn({ method: "POST" })
@@ -31,32 +34,51 @@ export const createOrder = createServerFn({ method: "POST" })
     if (!user) throw new Error("You must be signed in to check out.");
     const { prisma } = await import("@/server/db.server");
 
-    const productIds = data.items.map((i) => i.productId);
-    const products = await prisma.product.findMany({ where: { id: { in: productIds } } });
-    const byId = new Map(products.map((p: any) => [p.id, p]));
+    return await prisma.$transaction(async (tx) => {
+      const productIds = data.items.map((i) => i.productId);
+      const products = await tx.product.findMany({ where: { id: { in: productIds } } });
+      const byId = new Map(products.map((p: any) => [p.id, p]));
 
-    let total = 0;
-    const itemsData = data.items.map((i) => {
-      const p = byId.get(i.productId);
-      if (!p) throw new Error("Product no longer available.");
-      const priceNum = Number(p.price);
-      total += priceNum * i.quantity;
-      return {
-        productId: i.productId,
-        quantity: i.quantity,
-        priceAtPurchase: p.price,
-      };
-    });
+      for (const item of data.items) {
+        const p = byId.get(item.productId);
+        if (!p) throw new Error(`Product ${item.productId} no longer available.`);
+        if (p.stockQuantity < item.quantity)
+          throw new Error(
+            `Insufficient stock for ${p.name}. Available: ${p.stockQuantity}, requested: ${item.quantity}.`,
+          );
+      }
 
-    const order = await prisma.order.create({
-      data: {
-        userId: user.id,
-        total,
-        shippingAddress: data.shippingAddress,
-        items: { create: itemsData },
-      },
+      let total = 0;
+      const itemsData = data.items.map((i) => {
+        const p = byId.get(i.productId);
+        const priceNum = Number(p.price);
+        total += priceNum * i.quantity;
+        return {
+          productId: i.productId,
+          quantity: i.quantity,
+          priceAtPurchase: p.price,
+        };
+      });
+
+      const order = await tx.order.create({
+        data: {
+          userId: user.id,
+          total,
+          shippingAddress: data.shippingAddress,
+          paymentMethod: data.paymentMethod,
+          items: { create: itemsData },
+        },
+      });
+
+      for (const item of data.items) {
+        await tx.product.update({
+          where: { id: item.productId },
+          data: { stockQuantity: { decrement: item.quantity } },
+        });
+      }
+
+      return { id: order.id, total, paymentMethod: order.paymentMethod, paymentStatus: order.paymentStatus };
     });
-    return { id: order.id, total };
   });
 
 export const listMyOrders = createServerFn({ method: "GET" }).handler(async () => {
@@ -73,6 +95,8 @@ export const listMyOrders = createServerFn({ method: "GET" }).handler(async () =
     id: o.id,
     status: o.status,
     total: Number(o.total),
+    paymentMethod: o.paymentMethod,
+    paymentStatus: o.paymentStatus,
     createdAt: o.createdAt.toISOString(),
     items: o.items.map((i: any) => ({
       productName: i.product?.name ?? "",
@@ -102,6 +126,8 @@ export const adminListOrders = createServerFn({ method: "GET" }).handler(async (
     id: o.id,
     status: o.status,
     total: Number(o.total),
+    paymentMethod: o.paymentMethod,
+    paymentStatus: o.paymentStatus,
     createdAt: o.createdAt.toISOString(),
     itemCount: o.items.length,
     customerName: o.user.name,
@@ -122,6 +148,22 @@ export const adminUpdateOrderStatus = createServerFn({ method: "POST" })
     await requireAdmin();
     const { prisma } = await import("@/server/db.server");
     await prisma.order.update({ where: { id: data.id }, data: { status: data.status } });
+    return { ok: true };
+  });
+
+export const adminUpdatePaymentStatus = createServerFn({ method: "POST" })
+  .validator((d) =>
+    z
+      .object({
+        id: z.string(),
+        paymentStatus: z.enum(["PENDING", "PAID", "FAILED"]),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data }) => {
+    await requireAdmin();
+    const { prisma } = await import("@/server/db.server");
+    await prisma.order.update({ where: { id: data.id }, data: { paymentStatus: data.paymentStatus } });
     return { ok: true };
   });
 

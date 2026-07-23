@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { PrismaClient } from "./generated/client/index.js";
+import { PrismaClient } from "@prisma/client";
 import { PrismaNeon } from "@prisma/adapter-neon";
 import bcrypt from "bcryptjs";
 
@@ -119,20 +119,32 @@ async function main() {
     });
   }
 
-  // Admin + demo customer
-  const adminEmail = "admin@hmjewellery.local";
-  const adminPass = "Admin!2345";
-  const existingAdmin = await prisma.user.findUnique({ where: { email: adminEmail } });
-  if (!existingAdmin) {
-    await prisma.user.create({
+  // Admin
+  const oldAdminEmail = "admin@hmjewellery.local";
+  const newAdminEmail = "osamasheikh815@gmail.com";
+  const newAdminPass = "Ozil!2345";
+  const oldAdmin = await prisma.user.findUnique({ where: { email: oldAdminEmail } });
+  if (oldAdmin) {
+    await prisma.user.update({
+      where: { email: oldAdminEmail },
       data: {
-        email: adminEmail,
-        name: "HM Admin",
-        role: "ADMIN",
-        passwordHash: await bcrypt.hash(adminPass, 10),
+        email: newAdminEmail,
+        passwordHash: await bcrypt.hash(newAdminPass, 10),
       },
     });
-    console.log(`Admin: ${adminEmail} / ${adminPass}`);
+    console.log(`Admin updated to ${newAdminEmail}`);
+  } else {
+    await prisma.user.upsert({
+      where: { email: newAdminEmail },
+      update: { passwordHash: await bcrypt.hash(newAdminPass, 10) },
+      create: {
+        email: newAdminEmail,
+        name: "HM Admin",
+        role: "ADMIN",
+        passwordHash: await bcrypt.hash(newAdminPass, 10),
+      },
+    });
+    console.log(`Admin: ${newAdminEmail} / ${newAdminPass}`);
   }
 
   const customerEmail = "customer@hmjewellery.local";

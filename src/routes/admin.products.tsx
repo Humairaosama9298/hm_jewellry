@@ -239,10 +239,13 @@ function AdminProducts() {
                           preview: URL.createObjectURL(file),
                         }));
                         setPendingFiles((prev) => [...prev, ...newEntries]);
-                        setEditing((prev) => ({
-                          ...prev,
-                          images: [...prev.images, ...newEntries.map((e) => e.preview)],
-                        }));
+                        setEditing((prev) => {
+                          if (!prev) return null;
+                          return {
+                            ...prev,
+                            images: [...prev.images, ...newEntries.map((e) => e.preview)],
+                          };
+                        });
                         e.target.value = "";
                       }}
                     />

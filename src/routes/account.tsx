@@ -144,6 +144,26 @@ function AccountPage() {
                   </div>
                   <p className="text-lg">{formatPrice(o.total)}</p>
                 </div>
+                <div className="mt-2 flex gap-3 text-xs uppercase tracking-wider">
+                  <span className="text-muted-foreground">Payment:</span>
+                  <span>{o.paymentMethod}</span>
+                  <span className="text-muted-foreground">Status:</span>
+                  <span className={o.paymentStatus === "PAID" ? "text-gold" : "text-muted-foreground"}>{o.paymentStatus}</span>
+                </div>
+                {o.paymentMethod === "JAZZCASH" || o.paymentMethod === "EASYPAISA" ? (
+                  <div className="mt-2 border border-dashed border-ink/20 bg-card p-3 text-xs text-muted-foreground">
+                    Send payment to <span className="font-mono font-medium text-ink">03XX-XXXXXXX</span> and email the
+                    transaction ID to <span className="font-mono font-medium text-ink">payments@hmjewellery.com</span>.
+                    {" "}Your order will ship once payment is confirmed.
+                  </div>
+                ) : o.paymentMethod === "BANK_TRANSFER" ? (
+                  <div className="mt-2 border border-dashed border-ink/20 bg-card p-3 text-xs text-muted-foreground">
+                    Transfer the total to <span className="font-mono font-medium text-ink">HBL — ####-####-####-####</span>
+                    {" "}and email the transaction receipt to{" "}
+                    <span className="font-mono font-medium text-ink">payments@hmjewellery.com</span>.
+                    {" "}Your order will ship once payment is confirmed.
+                  </div>
+                ) : null}
                 <ul className="mt-3 space-y-1 text-sm">
                   {o.items.map((i: { productName: string; quantity: number; priceAtPurchase: number }, idx: number) => (
                     <li key={idx} className="flex justify-between text-muted-foreground">

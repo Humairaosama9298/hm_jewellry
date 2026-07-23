@@ -2,10 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { adminListOrders, adminUpdateOrderStatus } from "@/lib/orders.functions";
+import { adminListOrders, adminUpdateOrderStatus, adminUpdatePaymentStatus } from "@/lib/orders.functions";
 import { formatPrice } from "@/lib/format";
 
 const STATUSES = ["PENDING", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"] as const;
+const PAYMENT_STATUSES = ["PENDING", "PAID", "FAILED"] as const;
 
 export const Route = createFileRoute("/admin/orders")({ component: AdminOrders });
 
@@ -13,12 +14,23 @@ function AdminOrders() {
   const qc = useQueryClient();
   const listFn = useServerFn(adminListOrders);
   const updateFn = useServerFn(adminUpdateOrderStatus);
+  const updatePaymentFn = useServerFn(adminUpdatePaymentStatus);
   const { data: orders } = useQuery({ queryKey: ["admin-orders"], queryFn: () => listFn() });
 
   async function update(id: string, status: typeof STATUSES[number]) {
     try {
       await updateFn({ data: { id, status } });
-      toast.success("Updated");
+      toast.success("Order status updated");
+      qc.invalidateQueries({ queryKey: ["admin-orders"] });
+    } catch (err: any) {
+      toast.error(err?.message ?? "Update failed");
+    }
+  }
+
+  async function updatePayment(id: string, paymentStatus: typeof PAYMENT_STATUSES[number]) {
+    try {
+      await updatePaymentFn({ data: { id, paymentStatus } });
+      toast.success("Payment status updated");
       qc.invalidateQueries({ queryKey: ["admin-orders"] });
     } catch (err: any) {
       toast.error(err?.message ?? "Update failed");
@@ -36,6 +48,8 @@ function AdminOrders() {
               <th className="px-4 py-3">Customer</th>
               <th className="px-4 py-3">Items</th>
               <th className="px-4 py-3">Total</th>
+              <th className="px-4 py-3">Payment</th>
+              <th className="px-4 py-3">Payment Status</th>
               <th className="px-4 py-3">Date</th>
               <th className="px-4 py-3">Status</th>
             </tr>
@@ -50,6 +64,18 @@ function AdminOrders() {
                 </td>
                 <td className="px-4 py-3">{o.itemCount}</td>
                 <td className="px-4 py-3">{formatPrice(o.total)}</td>
+                <td className="px-4 py-3 text-xs uppercase">{o.paymentMethod}</td>
+                <td className="px-4 py-3">
+                  <select
+                    value={o.paymentStatus}
+                    onChange={(e) => updatePayment(o.id, e.target.value as any)}
+                    className="border border-ink/30 bg-ivory px-2 py-1 text-xs"
+                  >
+                    {PAYMENT_STATUSES.map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </td>
                 <td className="px-4 py-3 text-muted-foreground">{new Date(o.createdAt).toLocaleDateString()}</td>
                 <td className="px-4 py-3">
                   <select

@@ -100,7 +100,7 @@ export const listCategories = createServerFn({ method: "GET" }).handler(async ()
 });
 
 const upsertSchema = z.object({
-  id: z.string().optional(),
+  id: z.string().min(1).optional(),
   slug: z.string().trim().min(1).max(100),
   name: z.string().trim().min(1).max(200),
   description: z.string().trim().max(4000),
@@ -144,7 +144,7 @@ export const adminUpsertCategory = createServerFn({ method: "POST" })
   .validator((d) =>
     z
       .object({
-        id: z.string().optional(),
+  id: z.string().min(1).optional(),
         name: z.string().trim().min(1).max(100),
         slug: z
           .string()

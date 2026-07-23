@@ -27,17 +27,23 @@ function HomePage() {
   return (
     <div>
       {/* Hero */}
-      <section className="relative overflow-hidden border-b border-ink/15">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-16 md:grid-cols-2 md:gap-12 md:px-6 md:py-24">
-          <div className="flex flex-col justify-center">
+      <section className="relative h-[80vh] overflow-hidden md:h-screen">
+        <img
+          src="/images/banners/banner_1.jpg"
+          alt="Featured HM Jewellery piece"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-ink/70 via-ink/45 to-transparent" />
+        <div className="relative flex h-full items-center px-4 md:px-12 lg:px-20 xl:px-28">
+          <div className="max-w-lg">
             <p className="mb-4 text-xs uppercase tracking-[0.3em] text-gold">
               The Autumn Edit
             </p>
-            <h1 className="font-serif text-5xl leading-[1.05] md:text-7xl">
+            <h1 className="font-serif text-5xl leading-[1.05] text-ivory md:text-7xl">
               Objects of<br />
               <span className="italic">quiet luxury.</span>
             </h1>
-            <p className="mt-6 max-w-md text-muted-foreground">
+            <p className="mt-6 max-w-md text-ivory/70">
               Fine jewellery composed for a life well lived. Ethically sourced stones,
               hand-finished settings, and pieces designed to be worn every day —
               or to mark a moment.
@@ -45,31 +51,22 @@ function HomePage() {
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to="/shop"
-                className="inline-flex items-center border border-ink bg-ink px-6 py-3 text-sm uppercase tracking-wider text-ivory hover:bg-transparent hover:text-ink"
+                className="inline-flex items-center border border-ivory bg-ivory px-6 py-3 text-sm uppercase tracking-wider text-ink hover:bg-transparent hover:text-ivory"
               >
                 Shop the collection
               </Link>
               <Link
                 to="/about"
-                className="inline-flex items-center border border-ink px-6 py-3 text-sm uppercase tracking-wider hover:bg-ink hover:text-ivory"
+                className="inline-flex items-center border border-ivory/60 px-6 py-3 text-sm uppercase tracking-wider text-ivory hover:border-ivory hover:bg-ivory hover:text-ink"
               >
                 Our story
               </Link>
             </div>
           </div>
-          <div className="relative">
-            <div className="aspect-[4/5] overflow-hidden border border-ink/20 bg-secondary">
-              <img
-                src="/images/banners/banner_1.jpg"
-                alt="Featured HM Jewellery piece"
-                className="h-full w-full object-cover"
-              />
-            </div>
-            <div className="absolute -bottom-6 -left-6 hidden border border-ink bg-ivory px-6 py-4 md:block">
-              <p className="text-xs uppercase tracking-widest text-muted-foreground">Since 1978</p>
-              <p className="font-serif text-lg">Handcrafted in Lahore</p>
-            </div>
-          </div>
+        </div>
+        <div className="absolute bottom-8 left-8 hidden border border-ivory/30 bg-ink/60 px-6 py-4 backdrop-blur md:block">
+          <p className="text-xs uppercase tracking-widest text-ivory/60">Since 1978</p>
+          <p className="font-serif text-lg text-ivory">Handcrafted in Lahore</p>
         </div>
       </section>
 

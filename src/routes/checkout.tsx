@@ -8,6 +8,13 @@ import { createOrder } from "@/lib/orders.functions";
 import { useCart } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/format";
 
+const PAYMENT_METHODS = [
+  { value: "COD", label: "Cash on Delivery", description: "Pay when your order arrives." },
+  { value: "JAZZCASH", label: "JazzCash", description: "Send payment via JazzCash." },
+  { value: "EASYPAISA", label: "Easypaisa", description: "Send payment via Easypaisa." },
+  { value: "BANK_TRANSFER", label: "Bank Transfer", description: "Direct bank transfer." },
+] as const;
+
 export const Route = createFileRoute("/checkout")({
   head: () => ({ meta: [{ title: "Checkout — HM Jewellery" }] }),
   component: CheckoutPage,
@@ -24,6 +31,7 @@ function CheckoutPage() {
   const createOrderFn = useServerFn(createOrder);
 
   const [submitting, setSubmitting] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState<string>("COD");
   const [form, setForm] = useState({
     fullName: user?.name ?? "",
     line1: "",
@@ -69,6 +77,7 @@ function CheckoutPage() {
         data: {
           items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
           shippingAddress: form,
+          paymentMethod: paymentMethod as "COD" | "JAZZCASH" | "EASYPAISA" | "BANK_TRANSFER",
         },
       });
       clear();
@@ -100,9 +109,28 @@ function CheckoutPage() {
           </section>
           <section>
             <h2 className="mb-4 font-serif text-2xl">Payment</h2>
-            <div className="border border-dashed border-ink/30 bg-card p-6 text-sm text-muted-foreground">
-              Payment processing is a placeholder in this demo. Your order will be recorded and
-              marked as pending — no card is charged.
+            <div className="space-y-3">
+              {PAYMENT_METHODS.map((pm) => (
+                <label
+                  key={pm.value}
+                  className={`flex cursor-pointer items-center gap-3 border p-4 text-sm transition-colors ${
+                    paymentMethod === pm.value ? "border-gold bg-gold/5" : "border-ink/20 bg-card"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    value={pm.value}
+                    checked={paymentMethod === pm.value}
+                    onChange={(e) => setPaymentMethod(e.target.value)}
+                    className="accent-gold"
+                  />
+                  <div>
+                    <p className="font-medium text-ink">{pm.label}</p>
+                    <p className="text-xs text-muted-foreground">{pm.description}</p>
+                  </div>
+                </label>
+              ))}
             </div>
           </section>
         </div>
