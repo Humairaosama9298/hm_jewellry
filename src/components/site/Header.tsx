@@ -118,17 +118,13 @@ export function Header() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {nav.slice(1).map((n) => (
-            <Link
-              key={n.label}
-              to={n.to}
-              params={n.params}
-              className="text-sm uppercase tracking-widest text-ink/80 transition-colors duration-200 hover:text-gold"
-              activeProps={{ className: "text-gold" }}
-            >
-              {n.label}
-            </Link>
-          ))}
+          <Link
+            to="/about"
+            className="text-sm uppercase tracking-widest text-ink/80 transition-colors duration-200 hover:text-gold"
+            activeProps={{ className: "text-gold" }}
+          >
+            About HM
+          </Link>
         </nav>
 
         <div className="flex items-center gap-4">
