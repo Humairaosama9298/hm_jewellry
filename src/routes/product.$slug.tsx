@@ -5,10 +5,13 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Heart } from "lucide-react";
 import { getProduct } from "@/lib/products.functions";
+import type { ProductDTO } from "@/lib/products.functions";
 import { getMe } from "@/lib/auth.functions";
 import { useCart } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/format";
 import { addToWishlist, removeFromWishlist, listWishlist } from "@/lib/wishlist.functions";
+
+const SITE = "https://hmjewellery.pk";
 
 export const Route = createFileRoute("/product/$slug")({
   loader: async ({ context, params }) => {
@@ -18,6 +21,83 @@ export const Route = createFileRoute("/product/$slug")({
     });
     const data = await context.queryClient.ensureQueryData(opts);
     if (!data) throw notFound();
+    return data;
+  },
+  head: ({ loaderData, params }) => {
+    const p = loaderData as ProductDTO | undefined;
+    const title = p ? `${p.name} — HM Jewellery` : "HM Jewellery";
+    const description = p
+      ? `${p.name} — ${p.material} jewellery by HM Jewellery. ${p.description.slice(0, 120)}. Shop now.`
+      : "HM Jewellery product.";
+    const image = p?.images?.[0]
+      ? p.images[0].startsWith("http")
+        ? p.images[0]
+        : `${SITE}${p.images[0]}`
+      : `${SITE}/images/logo.png`;
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:image", content: image },
+        { property: "og:type", content: "product" },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+        { name: "twitter:image", content: image },
+      ],
+      links: [{ rel: "canonical", href: `${SITE}/product/${params.slug}` }],
+      scripts: p
+        ? [
+            {
+              type: "application/ld+json",
+              children: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "Product",
+                name: p.name,
+                description: p.description.slice(0, 200),
+                image: p.images?.[0]
+                  ? p.images[0].startsWith("http")
+                    ? p.images[0]
+                    : `${SITE}${p.images[0]}`
+                  : `${SITE}/images/logo.png`,
+                brand: { "@type": "Brand", name: "HM Jewellery" },
+                offers: {
+                  "@type": "Offer",
+                  price: p.price,
+                  priceCurrency: "PKR",
+                  availability:
+                    p.stockQuantity > 0
+                      ? "https://schema.org/InStock"
+                      : "https://schema.org/OutOfStock",
+                },
+              }),
+            },
+            {
+              type: "application/ld+json",
+              children: JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                  { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+                  {
+                    "@type": "ListItem",
+                    position: 2,
+                    name: p.categoryName,
+                    item: `${SITE}/shop/${p.categorySlug}`,
+                  },
+                  {
+                    "@type": "ListItem",
+                    position: 3,
+                    name: p.name,
+                    item: `${SITE}/product/${params.slug}`,
+                  },
+                ],
+              }),
+            },
+          ]
+        : [],
+    };
   },
   component: ProductPage,
   notFoundComponent: () => (
@@ -42,7 +122,11 @@ function ProductPage() {
   const [activeImg, setActiveImg] = useState(0);
   const add = useCart((s) => s.add);
   const getMeFn = useServerFn(getMe);
-  const { data: user } = useQuery({ queryKey: ["me"], queryFn: () => getMeFn(), staleTime: 60_000 });
+  const { data: user } = useQuery({
+    queryKey: ["me"],
+    queryFn: () => getMeFn(),
+    staleTime: 60_000,
+  });
   const addWlFn = useServerFn(addToWishlist);
   const removeWlFn = useServerFn(removeFromWishlist);
   const listWlFn = useServerFn(listWishlist);
@@ -77,7 +161,9 @@ function ProductPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 md:px-6">
       <nav className="mb-6 text-xs uppercase tracking-wider text-muted-foreground">
-        <Link to="/shop" className="hover:text-gold">Shop</Link>
+        <Link to="/shop" className="hover:text-gold">
+          Shop
+        </Link>
         {" / "}
         <Link
           to="/shop/$category"
@@ -107,7 +193,7 @@ function ProductPage() {
                     i === activeImg ? "border-gold" : "border-ink/20"
                   }`}
                 >
-                  <img src={img} alt="" className="h-full w-full object-cover" />
+                  <img src={img} alt={product.name} className="h-full w-full object-cover" />
                 </button>
               ))}
             </div>

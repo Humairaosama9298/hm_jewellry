@@ -7,7 +7,21 @@ import { listProducts, listCategories, adminUpsertProduct, adminDeleteProduct } 
 import { adminUploadImages } from "@/lib/upload.functions";
 import { formatPrice } from "@/lib/format";
 
-export const Route = createFileRoute("/admin/products")({ component: AdminProducts });
+const SITE = "https://hmjewellery.pk";
+
+export const Route = createFileRoute("/admin/products")({
+  head: () => ({
+    meta: [
+      { title: "Products — Admin — HM Jewellery" },
+      { name: "description", content: "Manage products at HM Jewellery." },
+      { property: "og:title", content: "Products — HM Jewellery" },
+      { name: "robots", content: "noindex, nofollow" },
+      { name: "twitter:title", content: "Products — HM Jewellery" },
+    ],
+    links: [{ rel: "canonical", href: `${SITE}/admin/products` }],
+  }),
+  component: AdminProducts,
+});
 
 type Form = {
   id?: string;
@@ -212,7 +226,7 @@ function AdminProducts() {
                 <div className="flex flex-wrap gap-3">
                   {editing.images.map((img, i) => (
                     <div key={i} className="group relative h-24 w-24 overflow-hidden border border-ink/20">
-                      <img src={img} alt="" className="h-full w-full object-cover" />
+                      <img src={img} alt={`Product image ${i + 1}`} className="h-full w-full object-cover" />
                       <button
                         type="button"
                         onClick={() => {

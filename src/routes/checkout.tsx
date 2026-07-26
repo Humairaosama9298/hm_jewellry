@@ -8,15 +8,31 @@ import { createOrder } from "@/lib/orders.functions";
 import { useCart } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/format";
 
-const PAYMENT_METHODS = [
-  { value: "COD", label: "Cash on Delivery", description: "Pay when your order arrives." },
-  { value: "JAZZCASH", label: "JazzCash", description: "Send payment via JazzCash." },
-  { value: "EASYPAISA", label: "Easypaisa", description: "Send payment via Easypaisa." },
-  { value: "BANK_TRANSFER", label: "Bank Transfer", description: "Direct bank transfer." },
-] as const;
+const SITE = "https://hmjewellery.pk";
 
 export const Route = createFileRoute("/checkout")({
-  head: () => ({ meta: [{ title: "Checkout — HM Jewellery" }] }),
+  head: () => ({
+    meta: [
+      { title: "Checkout — HM Jewellery" },
+      {
+        name: "description",
+        content: "Complete your jewellery purchase at HM Jewellery. Secure checkout with Cash on Delivery.",
+      },
+      { property: "og:title", content: "Checkout — HM Jewellery" },
+      {
+        property: "og:description",
+        content: "Complete your jewellery purchase at HM Jewellery.",
+      },
+      { property: "og:url", content: `${SITE}/checkout` },
+      { name: "robots", content: "noindex, nofollow" },
+      { name: "twitter:title", content: "Checkout — HM Jewellery" },
+      {
+        name: "twitter:description",
+        content: "Complete your jewellery purchase at HM Jewellery.",
+      },
+    ],
+    links: [{ rel: "canonical", href: `${SITE}/checkout` }],
+  }),
   component: CheckoutPage,
 });
 
@@ -31,7 +47,6 @@ function CheckoutPage() {
   const createOrderFn = useServerFn(createOrder);
 
   const [submitting, setSubmitting] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState<string>("COD");
   const [form, setForm] = useState({
     fullName: user?.name ?? "",
     line1: "",
@@ -77,7 +92,7 @@ function CheckoutPage() {
         data: {
           items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
           shippingAddress: form,
-          paymentMethod: paymentMethod as "COD" | "JAZZCASH" | "EASYPAISA" | "BANK_TRANSFER",
+          paymentMethod: "COD",
         },
       });
       clear();
@@ -109,28 +124,16 @@ function CheckoutPage() {
           </section>
           <section>
             <h2 className="mb-4 font-serif text-2xl">Payment</h2>
-            <div className="space-y-3">
-              {PAYMENT_METHODS.map((pm) => (
-                <label
-                  key={pm.value}
-                  className={`flex cursor-pointer items-center gap-3 border p-4 text-sm transition-colors ${
-                    paymentMethod === pm.value ? "border-gold bg-gold/5" : "border-ink/20 bg-card"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="paymentMethod"
-                    value={pm.value}
-                    checked={paymentMethod === pm.value}
-                    onChange={(e) => setPaymentMethod(e.target.value)}
-                    className="accent-gold"
-                  />
-                  <div>
-                    <p className="font-medium text-ink">{pm.label}</p>
-                    <p className="text-xs text-muted-foreground">{pm.description}</p>
-                  </div>
-                </label>
-              ))}
+            <div className="border border-ink/20 bg-card p-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-4 w-4 items-center justify-center rounded-full border-2 border-gold bg-gold/10">
+                  <div className="h-2 w-2 rounded-full bg-gold" />
+                </div>
+                <div>
+                  <p className="font-medium text-ink">Cash on Delivery</p>
+                  <p className="text-xs text-muted-foreground">Pay when your order arrives.</p>
+                </div>
+              </div>
             </div>
           </section>
         </div>

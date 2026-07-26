@@ -8,7 +8,21 @@ import { formatPrice } from "@/lib/format";
 const STATUSES = ["PENDING", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"] as const;
 const PAYMENT_STATUSES = ["PENDING", "PAID", "FAILED"] as const;
 
-export const Route = createFileRoute("/admin/orders")({ component: AdminOrders });
+const SITE = "https://hmjewellery.pk";
+
+export const Route = createFileRoute("/admin/orders")({
+  head: () => ({
+    meta: [
+      { title: "Orders — Admin — HM Jewellery" },
+      { name: "description", content: "Manage orders at HM Jewellery." },
+      { property: "og:title", content: "Orders — HM Jewellery" },
+      { name: "robots", content: "noindex, nofollow" },
+      { name: "twitter:title", content: "Orders — HM Jewellery" },
+    ],
+    links: [{ rel: "canonical", href: `${SITE}/admin/orders` }],
+  }),
+  component: AdminOrders,
+});
 
 function AdminOrders() {
   const qc = useQueryClient();

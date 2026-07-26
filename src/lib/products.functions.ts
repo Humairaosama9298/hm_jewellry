@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
-type ProductDTO = {
+export type ProductDTO = {
   id: string;
   slug: string;
   name: string;
@@ -41,6 +41,7 @@ const listSchema = z.object({
   sort: z.enum(["newest", "price-asc", "price-desc"]).optional(),
   featuredOnly: z.boolean().optional(),
   limit: z.number().min(1).max(100).optional(),
+  search: z.string().optional(),
 });
 
 export const listProducts = createServerFn({ method: "GET" })
@@ -56,6 +57,13 @@ export const listProducts = createServerFn({ method: "GET" })
       if (data.maxPrice !== undefined) where.price.lte = data.maxPrice;
     }
     if (data.featuredOnly) where.isFeatured = true;
+    if (data.search) {
+      where.OR = [
+        { name: { contains: data.search, mode: "insensitive" } },
+        { slug: { contains: data.search, mode: "insensitive" } },
+        { material: { contains: data.search, mode: "insensitive" } },
+      ];
+    }
 
     const orderBy =
       data.sort === "price-asc"
@@ -84,6 +92,16 @@ export const getProduct = createServerFn({ method: "GET" })
     if (!p) return null;
     return toDTO(p);
   });
+
+export const listMaterials = createServerFn({ method: "GET" }).handler(async () => {
+  const { prisma } = await import("@/server/db.server");
+  const result = await prisma.product.findMany({
+    select: { material: true },
+    distinct: ["material"],
+    orderBy: { material: "asc" },
+  });
+  return result.map((r: any) => r.material);
+});
 
 export const listCategories = createServerFn({ method: "GET" }).handler(async () => {
   const { prisma } = await import("@/server/db.server");
@@ -144,7 +162,7 @@ export const adminUpsertCategory = createServerFn({ method: "POST" })
   .validator((d) =>
     z
       .object({
-  id: z.string().min(1).optional(),
+        id: z.string().min(1).optional(),
         name: z.string().trim().min(1).max(100),
         slug: z
           .string()

@@ -4,12 +4,30 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { submitInquiry } from "@/lib/contact.functions";
 
+const SITE = "https://hmjewellery.pk";
+
 export const Route = createFileRoute("/contact")({
   head: () => ({
     meta: [
       { title: "Contact — HM Jewellery" },
-      { name: "description", content: "Visit our atelier in Green Town, Lahore or get in touch with the HM Jewellery client team." },
+      {
+        name: "description",
+        content:
+          "Visit our atelier in Green Town, Lahore or get in touch with the HM Jewellery client team. Call 0335-1799981 or email client@hmjewellery.pk.",
+      },
+      { property: "og:title", content: "Contact — HM Jewellery" },
+      {
+        property: "og:description",
+        content: "Visit our atelier in Green Town, Lahore or get in touch with the HM Jewellery client team.",
+      },
+      { property: "og:url", content: `${SITE}/contact` },
+      { name: "twitter:title", content: "Contact — HM Jewellery" },
+      {
+        name: "twitter:description",
+        content: "Visit our atelier in Green Town, Lahore or get in touch with the HM Jewellery client team.",
+      },
     ],
+    links: [{ rel: "canonical", href: `${SITE}/contact` }],
   }),
   component: ContactPage,
 });

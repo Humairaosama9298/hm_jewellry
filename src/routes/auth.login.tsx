@@ -5,8 +5,22 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { login } from "@/lib/auth.functions";
 
+const SITE = "https://hmjewellery.pk";
+
 export const Route = createFileRoute("/auth/login")({
-  head: () => ({ meta: [{ title: "Sign in — HM Jewellery" }] }),
+  head: () => ({
+    meta: [
+      { title: "Sign in — HM Jewellery" },
+      { name: "description", content: "Sign in to your HM Jewellery account to view orders, manage your wishlist, and check out faster." },
+      { property: "og:title", content: "Sign in — HM Jewellery" },
+      { property: "og:description", content: "Sign in to your HM Jewellery account." },
+      { property: "og:url", content: `${SITE}/auth/login` },
+      { name: "robots", content: "noindex, nofollow" },
+      { name: "twitter:title", content: "Sign in — HM Jewellery" },
+      { name: "twitter:description", content: "Sign in to your HM Jewellery account." },
+    ],
+    links: [{ rel: "canonical", href: `${SITE}/auth/login` }],
+  }),
   component: LoginPage,
 });
 

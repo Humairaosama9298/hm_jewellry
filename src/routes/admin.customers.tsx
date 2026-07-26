@@ -3,7 +3,21 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { adminListCustomers } from "@/lib/orders.functions";
 
-export const Route = createFileRoute("/admin/customers")({ component: AdminCustomers });
+const SITE = "https://hmjewellery.pk";
+
+export const Route = createFileRoute("/admin/customers")({
+  head: () => ({
+    meta: [
+      { title: "Customers — Admin — HM Jewellery" },
+      { name: "description", content: "View customers at HM Jewellery." },
+      { property: "og:title", content: "Customers — HM Jewellery" },
+      { name: "robots", content: "noindex, nofollow" },
+      { name: "twitter:title", content: "Customers — HM Jewellery" },
+    ],
+    links: [{ rel: "canonical", href: `${SITE}/admin/customers` }],
+  }),
+  component: AdminCustomers,
+});
 
 function AdminCustomers() {
   const fn = useServerFn(adminListCustomers);

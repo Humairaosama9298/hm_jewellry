@@ -15,9 +15,23 @@ const accountSearch = z.object({
   placed: z.string().optional(),
 });
 
+const SITE = "https://hmjewellery.pk";
+
 export const Route = createFileRoute("/account")({
   validateSearch: (s) => accountSearch.parse(s),
-  head: () => ({ meta: [{ title: "Your account — HM Jewellery" }] }),
+  head: () => ({
+    meta: [
+      { title: "Your account — HM Jewellery" },
+      { name: "description", content: "Manage your HM Jewellery account — view orders, wishlist, and personal details." },
+      { property: "og:title", content: "Your account — HM Jewellery" },
+      { property: "og:description", content: "Manage your HM Jewellery account." },
+      { property: "og:url", content: `${SITE}/account` },
+      { name: "robots", content: "noindex, nofollow" },
+      { name: "twitter:title", content: "Your account — HM Jewellery" },
+      { name: "twitter:description", content: "Manage your HM Jewellery account." },
+    ],
+    links: [{ rel: "canonical", href: `${SITE}/account` }],
+  }),
   component: AccountPage,
 });
 
@@ -150,20 +164,6 @@ function AccountPage() {
                   <span className="text-muted-foreground">Status:</span>
                   <span className={o.paymentStatus === "PAID" ? "text-gold" : "text-muted-foreground"}>{o.paymentStatus}</span>
                 </div>
-                {o.paymentMethod === "JAZZCASH" || o.paymentMethod === "EASYPAISA" ? (
-                  <div className="mt-2 border border-dashed border-ink/20 bg-card p-3 text-xs text-muted-foreground">
-                    Send payment to <span className="font-mono font-medium text-ink">03XX-XXXXXXX</span> and email the
-                    transaction ID to <span className="font-mono font-medium text-ink">payments@hmjewellery.com</span>.
-                    {" "}Your order will ship once payment is confirmed.
-                  </div>
-                ) : o.paymentMethod === "BANK_TRANSFER" ? (
-                  <div className="mt-2 border border-dashed border-ink/20 bg-card p-3 text-xs text-muted-foreground">
-                    Transfer the total to <span className="font-mono font-medium text-ink">HBL — ####-####-####-####</span>
-                    {" "}and email the transaction receipt to{" "}
-                    <span className="font-mono font-medium text-ink">payments@hmjewellery.com</span>.
-                    {" "}Your order will ship once payment is confirmed.
-                  </div>
-                ) : null}
                 <ul className="mt-3 space-y-1 text-sm">
                   {o.items.map((i: { productName: string; quantity: number; priceAtPurchase: number }, idx: number) => (
                     <li key={idx} className="flex justify-between text-muted-foreground">

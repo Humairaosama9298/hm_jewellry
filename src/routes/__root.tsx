@@ -7,6 +7,7 @@ import {
   HeadContent,
   Scripts,
   useRouterState,
+  type RouterState,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
@@ -59,39 +60,99 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
+const SITE_URL = "https://hmjewellery.pk";
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "HM Jewellery — Timeless fine jewellery" },
-      {
-        name: "description",
-        content:
-          "HM Jewellery — hand-finished rings, necklaces, earrings, bracelets and watches in gold, silver, platinum and diamond.",
-      },
-      { property: "og:title", content: "HM Jewellery — Timeless fine jewellery" },
-      {
-        property: "og:description",
-        content: "HM Jewellery — hand-finished rings, necklaces, earrings, bracelets and watches in gold, silver, platinum and diamond.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "HM Jewellery — Timeless fine jewellery" },
-      { name: "twitter:description", content: "HM Jewellery — hand-finished rings, necklaces, earrings, bracelets and watches in gold, silver, platinum and diamond." },
-      { property: "og:image", content: "/images/logo.png" },
-      { name: "twitter:image", content: "/images/logo.png" },
-    ],
-    links: [
-      { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap",
-      },
-    ],
-  }),
+  head: (ctx: any) => {
+    const path = ((ctx?.location?.pathname ?? "/") + (ctx?.location?.search ?? "")) || "/";
+    return {
+      meta: [
+        { charSet: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+        { title: "HM Jewellery — Timeless fine jewellery" },
+        {
+          name: "description",
+          content:
+            "HM Jewellery — hand-finished rings, necklaces, earrings, bracelets and watches in gold, silver, platinum and diamond.",
+        },
+        { property: "og:title", content: "HM Jewellery — Timeless fine jewellery" },
+        {
+          property: "og:description",
+          content:
+            "HM Jewellery — hand-finished rings, necklaces, earrings, bracelets and watches in gold, silver, platinum and diamond.",
+        },
+        { property: "og:type", content: "website" },
+        { property: "og:site_name", content: "HM Jewellery" },
+        { property: "og:url", content: `${SITE_URL}${path}` },
+        { property: "og:image", content: `${SITE_URL}/images/logo.png` },
+        { property: "og:image:width", content: "400" },
+        { property: "og:image:height", content: "400" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:title", content: "HM Jewellery — Timeless fine jewellery" },
+        {
+          name: "twitter:description",
+          content:
+            "HM Jewellery — hand-finished rings, necklaces, earrings, bracelets and watches in gold, silver, platinum and diamond.",
+        },
+        { name: "twitter:image", content: `${SITE_URL}/images/logo.png` },
+        { name: "robots", content: "index, follow" },
+      ],
+      links: [
+        { rel: "stylesheet", href: appCss },
+        { rel: "preconnect", href: "https://fonts.googleapis.com" },
+        { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap",
+        },
+        { rel: "canonical", href: `${SITE_URL}${path}` },
+        { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
+        { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16x16.png" },
+        { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32x32.png" },
+        { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
+        { rel: "manifest", href: "/manifest.json" },
+      ],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Organization",
+            name: "HM Jewellery",
+            url: SITE_URL,
+            logo: `${SITE_URL}/images/logo.png`,
+            contactPoint: {
+              "@type": "ContactPoint",
+              telephone: "+92-335-1799981",
+              contactType: "customer service",
+            },
+            address: {
+              "@type": "PostalAddress",
+              addressLocality: "Lahore",
+              addressCountry: "PK",
+            },
+          }),
+        },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "HM Jewellery",
+            url: SITE_URL,
+            potentialAction: {
+              "@type": "SearchAction",
+              target: {
+                "@type": "EntryPoint",
+                urlTemplate: `${SITE_URL}/shop/?search={search_term_string}`,
+              },
+              "query-input": "required name=search_term_string",
+            },
+          }),
+        },
+      ],
+    };
+  },
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,

@@ -6,7 +6,21 @@ import { toast } from "sonner";
 import { listCategories, adminUpsertCategory, adminDeleteCategory } from "@/lib/products.functions";
 
 
-export const Route = createFileRoute("/admin/categories")({ component: AdminCategories });
+const SITE = "https://hmjewellery.pk";
+
+export const Route = createFileRoute("/admin/categories")({
+  head: () => ({
+    meta: [
+      { title: "Categories — Admin — HM Jewellery" },
+      { name: "description", content: "Manage categories at HM Jewellery." },
+      { property: "og:title", content: "Categories — HM Jewellery" },
+      { name: "robots", content: "noindex, nofollow" },
+      { name: "twitter:title", content: "Categories — HM Jewellery" },
+    ],
+    links: [{ rel: "canonical", href: `${SITE}/admin/categories` }],
+  }),
+  component: AdminCategories,
+});
 
 type Form = {
   id?: string;

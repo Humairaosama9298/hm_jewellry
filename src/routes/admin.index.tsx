@@ -5,7 +5,19 @@ import { adminStats } from "@/lib/orders.functions";
 import { formatPrice } from "@/lib/format";
 import { LineChart, Line, XAxis, YAxis, ResponsiveContainer, Tooltip } from "recharts";
 
+const SITE = "https://hmjewellery.pk";
+
 export const Route = createFileRoute("/admin/")({
+  head: () => ({
+    meta: [
+      { title: "Dashboard — Admin — HM Jewellery" },
+      { name: "description", content: "Admin dashboard for HM Jewellery." },
+      { property: "og:title", content: "Dashboard — HM Jewellery" },
+      { name: "robots", content: "noindex, nofollow" },
+      { name: "twitter:title", content: "Dashboard — HM Jewellery" },
+    ],
+    links: [{ rel: "canonical", href: `${SITE}/admin` }],
+  }),
   component: AdminOverview,
 });
 

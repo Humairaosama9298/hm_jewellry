@@ -3,8 +3,19 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getMe } from "@/lib/auth.functions";
 
+const SITE = "https://hmjewellery.pk";
+
 export const Route = createFileRoute("/admin")({
-  head: () => ({ meta: [{ title: "Admin — HM Jewellery" }] }),
+  head: () => ({
+    meta: [
+      { title: "Admin — HM Jewellery" },
+      { name: "description", content: "HM Jewellery administration panel." },
+      { property: "og:title", content: "Admin — HM Jewellery" },
+      { name: "robots", content: "noindex, nofollow" },
+      { name: "twitter:title", content: "Admin — HM Jewellery" },
+    ],
+    links: [{ rel: "canonical", href: `${SITE}/admin` }],
+  }),
   component: AdminLayout,
 });
 

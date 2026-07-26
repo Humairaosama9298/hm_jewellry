@@ -3,8 +3,31 @@ import { useCart } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/format";
 import { Minus, Plus, X } from "lucide-react";
 
+const SITE = "https://hmjewellery.pk";
+
 export const Route = createFileRoute("/cart")({
-  head: () => ({ meta: [{ title: "Your bag — HM Jewellery" }] }),
+  head: () => ({
+    meta: [
+      { title: "Your bag — HM Jewellery" },
+      {
+        name: "description",
+        content: "Review your jewellery selections at HM Jewellery. Complimentary shipping and secure checkout.",
+      },
+      { property: "og:title", content: "Your bag — HM Jewellery" },
+      {
+        property: "og:description",
+        content: "Review your jewellery selections at HM Jewellery.",
+      },
+      { property: "og:url", content: `${SITE}/cart` },
+      { name: "robots", content: "noindex, nofollow" },
+      { name: "twitter:title", content: "Your bag — HM Jewellery" },
+      {
+        name: "twitter:description",
+        content: "Review your jewellery selections at HM Jewellery.",
+      },
+    ],
+    links: [{ rel: "canonical", href: `${SITE}/cart` }],
+  }),
   component: CartPage,
 });
 

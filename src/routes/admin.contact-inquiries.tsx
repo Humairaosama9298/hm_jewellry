@@ -9,7 +9,19 @@ import {
   adminDeleteInquiry,
 } from "@/lib/contact.functions";
 
+const SITE = "https://hmjewellery.pk";
+
 export const Route = createFileRoute("/admin/contact-inquiries")({
+  head: () => ({
+    meta: [
+      { title: "Contact Inquiries — Admin — HM Jewellery" },
+      { name: "description", content: "Manage contact inquiries at HM Jewellery." },
+      { property: "og:title", content: "Contact Inquiries — HM Jewellery" },
+      { name: "robots", content: "noindex, nofollow" },
+      { name: "twitter:title", content: "Contact Inquiries — HM Jewellery" },
+    ],
+    links: [{ rel: "canonical", href: `${SITE}/admin/contact-inquiries` }],
+  }),
   component: AdminContactInquiries,
 });
 

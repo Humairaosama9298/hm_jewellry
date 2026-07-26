@@ -65,7 +65,7 @@ export const createOrder = createServerFn({ method: "POST" })
           userId: user.id,
           total,
           shippingAddress: data.shippingAddress,
-          paymentMethod: data.paymentMethod,
+          paymentMethod: "COD",
           items: { create: itemsData },
         },
       });

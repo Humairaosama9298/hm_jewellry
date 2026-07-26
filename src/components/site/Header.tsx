@@ -52,7 +52,7 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-ink/15 bg-ivory/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-ink/15 bg-ivory/70 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-6 lg:h-20">
         <button
           className="md:hidden"
@@ -62,11 +62,11 @@ export function Header() {
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
 
-        <Link to="/" className="flex-shrink-0">
+        <Link to="/" className="shrink-0">
           <img
             src="/images/logo.png"
             alt="HM Jewellery Logo"
-            className="h-10 w-auto md:h-14"
+            className="h-14 w-auto md:h-16"
           />
         </Link>
 
@@ -95,7 +95,7 @@ export function Header() {
                   router.navigate({ to: "/shop" });
                   setShopOpen(false);
                 }}
-                className="cursor-pointer rounded-lg px-3 py-2.5 text-sm uppercase tracking-widest text-ink/80 transition-colors duration-200 focus:bg-gold/10 focus:text-gold data-[highlighted]:bg-gold/10 data-[highlighted]:text-gold"
+                className="cursor-pointer rounded-lg px-3 py-2.5 text-sm uppercase tracking-widest text-ink/80 transition-colors duration-200 focus:bg-gold/10 focus:text-gold data-highlighted:bg-gold/10 data-highlighted:text-gold"
               >
                 All Categories
               </DropdownMenuItem>
@@ -110,7 +110,7 @@ export function Header() {
                     });
                     setShopOpen(false);
                   }}
-                  className="cursor-pointer rounded-lg px-3 py-2.5 text-sm uppercase tracking-widest text-ink/80 transition-colors duration-200 focus:bg-gold/10 focus:text-gold data-[highlighted]:bg-gold/10 data-[highlighted]:text-gold"
+                  className="cursor-pointer rounded-lg px-3 py-2.5 text-sm uppercase tracking-widest text-ink/80 transition-colors duration-200 focus:bg-gold/10 focus:text-gold data-highlighted:bg-gold/10 data-highlighted:text-gold"
                 >
                   {cat.name}
                 </DropdownMenuItem>
