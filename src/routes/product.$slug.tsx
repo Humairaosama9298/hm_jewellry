@@ -1,4 +1,4 @@
-import { createFileRoute, notFound, Link } from "@tanstack/react-router";
+import { createFileRoute, notFound, Link, useRouter } from "@tanstack/react-router";
 import { useSuspenseQuery, queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, useRef, useEffect } from "react";
@@ -140,6 +140,7 @@ function ProductPage() {
   }, [lightboxOpen]);
 
   const add = useCart((s) => s.add);
+  const router = useRouter();
   const getMeFn = useServerFn(getMe);
   const { data: user } = useQuery({
     queryKey: ["me"],
@@ -265,12 +266,12 @@ function ProductPage() {
                   },
                   1,
                 );
-                toast.success("Added to bag");
+                router.navigate({ to: "/checkout" });
               }}
               disabled={product.stockQuantity === 0}
               className="w-full border border-ink bg-ink py-4 text-sm uppercase tracking-widest text-ivory transition-colors hover:bg-transparent hover:text-ink disabled:opacity-40"
             >
-              Add to bag
+              BUY NOW
             </button>
             <button
               onClick={toggleWishlist}
