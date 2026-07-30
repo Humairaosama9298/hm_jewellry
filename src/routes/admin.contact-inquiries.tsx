@@ -8,8 +8,7 @@ import {
   adminUpdateInquiryStatus,
   adminDeleteInquiry,
 } from "@/lib/contact.functions";
-
-const SITE = "https://hmjewellery.pk";
+import { SITE_URL as SITE } from "@/lib/config";
 
 export const Route = createFileRoute("/admin/contact-inquiries")({
   head: () => ({

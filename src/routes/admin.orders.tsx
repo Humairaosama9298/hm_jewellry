@@ -4,11 +4,10 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { adminListOrders, adminUpdateOrderStatus, adminUpdatePaymentStatus } from "@/lib/orders.functions";
 import { formatPrice } from "@/lib/format";
+import { SITE_URL as SITE } from "@/lib/config";
 
 const STATUSES = ["PENDING", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"] as const;
 const PAYMENT_STATUSES = ["PENDING", "PAID", "FAILED"] as const;
-
-const SITE = "https://hmjewellery.pk";
 
 export const Route = createFileRoute("/admin/orders")({
   head: () => ({

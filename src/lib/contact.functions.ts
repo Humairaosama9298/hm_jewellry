@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireAdmin } from "@/lib/auth-helpers";
 
 const inquirySchema = z.object({
   name: z.string().trim().min(1).max(100),
@@ -14,13 +15,6 @@ export const submitInquiry = createServerFn({ method: "POST" })
     await prisma.contactInquiry.create({ data });
     return { ok: true };
   });
-
-async function requireAdmin() {
-  const { getCurrentUser } = await import("@/server/session.server");
-  const user = await getCurrentUser();
-  if (!user || user.role !== "ADMIN") throw new Error("Forbidden");
-  return user;
-}
 
 export const adminListInquiries = createServerFn({ method: "GET" })
   .validator((d: string | undefined) => d)

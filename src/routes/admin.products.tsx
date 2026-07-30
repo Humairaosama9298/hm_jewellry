@@ -6,8 +6,7 @@ import { toast } from "sonner";
 import { listProducts, listCategories, adminUpsertProduct, adminDeleteProduct } from "@/lib/products.functions";
 import { adminUploadImages } from "@/lib/upload.functions";
 import { formatPrice } from "@/lib/format";
-
-const SITE = "https://hmjewellery.pk";
+import { SITE_URL as SITE } from "@/lib/config";
 
 export const Route = createFileRoute("/admin/products")({
   head: () => ({

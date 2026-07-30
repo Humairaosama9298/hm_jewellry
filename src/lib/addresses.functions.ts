@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireUser } from "@/lib/auth-helpers";
 
 const addressSchema = z.object({
   id: z.string().optional(),
@@ -10,13 +11,6 @@ const addressSchema = z.object({
   postalCode: z.string().trim().min(1).max(20),
   country: z.string().trim().min(1).max(100),
 });
-
-async function requireUser() {
-  const { getCurrentUser } = await import("@/server/session.server");
-  const user = await getCurrentUser();
-  if (!user) throw new Error("You must be signed in.");
-  return user;
-}
 
 export const listAddresses = createServerFn({ method: "GET" }).handler(async () => {
   const user = await requireUser();

@@ -1,10 +1,11 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { listProducts, listCategories, listMaterials } from "@/lib/products.functions";
 import { ProductCard } from "@/components/site/ProductCard";
 import { z } from "zod";
 import { useEffect, useRef, useState } from "react";
 import { Search, X, Filter } from "lucide-react";
+import { SITE_URL as SITE } from "@/lib/config";
 
 const shopSearchSchema = z.object({
   search: z.string().optional(),
@@ -42,8 +43,6 @@ const materialsQuery = queryOptions({
   queryFn: () => listMaterials(),
 });
 
-const SITE = "https://hmjewellery.pk";
-
 export const Route = createFileRoute("/shop/")({
   validateSearch: (s) => shopSearchSchema.parse(s),
   head: (ctx: any) => {
@@ -53,7 +52,7 @@ export const Route = createFileRoute("/shop/")({
       : "Shop All Jewellery — HM Jewellery";
     const description = s.search
       ? `Search results for "${s.search}" at HM Jewellery. Browse our collection of fine rings, necklaces, earrings and more.`
-      : "Browse the complete HM Jewellery collection. Hand-finished rings, necklaces, earrings, bracelets and watches in gold, silver, platinum and diamond.";
+      : "Browse the complete HM Jewellery collection. Beautifully Designed rings, necklaces, earrings, bracelets and watches. Timeless pieces for every occasion.";
     return {
       meta: [
         { title },
@@ -296,15 +295,15 @@ export function ShopView({
               <h3 className="mb-3 text-xs font-medium uppercase tracking-wider">Categories</h3>
               <ul className="space-y-2 text-sm">
                 <li>
-                  <a href="/shop" className="hover:text-gold">
+                  <Link to="/shop" className="hover:text-gold">
                     All
-                  </a>
+                  </Link>
                 </li>
                 {cats.map((c) => (
                   <li key={c.id}>
-                    <a href={`/shop/${c.slug}`} className="hover:text-gold">
+                    <Link to="/shop/$category" params={{ category: c.slug }} className="hover:text-gold">
                       {c.name} <span className="text-muted-foreground">({c.productCount})</span>
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -404,6 +403,7 @@ export function ShopView({
           {products.map((p) => (
             <ProductCard
               key={p.id}
+              id={p.id}
               slug={p.slug}
               name={p.name}
               price={p.price}

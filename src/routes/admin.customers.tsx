@@ -2,8 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { adminListCustomers } from "@/lib/orders.functions";
-
-const SITE = "https://hmjewellery.pk";
+import { SITE_URL as SITE } from "@/lib/config";
 
 export const Route = createFileRoute("/admin/customers")({
   head: () => ({

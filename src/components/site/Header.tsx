@@ -66,7 +66,7 @@ export function Header() {
           <img
             src="/images/logo.png"
             alt="HM Jewellery Logo"
-            className="h-14 w-auto md:h-16"
+            className="h-16 w-auto md:h-[72px] lg:h-20"
           />
         </Link>
 

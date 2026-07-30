@@ -2,8 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useCart } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/format";
 import { Minus, Plus, X } from "lucide-react";
-
-const SITE = "https://hmjewellery.pk";
+import { SITE_URL as SITE } from "@/lib/config";
 
 export const Route = createFileRoute("/cart")({
   head: () => ({

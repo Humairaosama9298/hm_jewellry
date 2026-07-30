@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireAdmin } from "@/lib/auth-helpers";
 
 export type ProductDTO = {
   id: string;
@@ -129,13 +130,6 @@ const upsertSchema = z.object({
   stockQuantity: z.number().int().min(0),
   isFeatured: z.boolean(),
 });
-
-async function requireAdmin() {
-  const { getCurrentUser } = await import("@/server/session.server");
-  const user = await getCurrentUser();
-  if (!user || user.role !== "ADMIN") throw new Error("Forbidden");
-  return user;
-}
 
 export const adminUpsertProduct = createServerFn({ method: "POST" })
   .validator((d) => upsertSchema.parse(d))

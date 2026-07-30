@@ -10,12 +10,12 @@ import { listMyOrders } from "@/lib/orders.functions";
 import { listWishlist, removeFromWishlist } from "@/lib/wishlist.functions";
 import { listAddresses, upsertAddress, deleteAddress } from "@/lib/addresses.functions";
 import { formatPrice } from "@/lib/format";
+import { SITE_URL as SITE } from "@/lib/config";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const accountSearch = z.object({
   placed: z.string().optional(),
 });
-
-const SITE = "https://hmjewellery.pk";
 
 export const Route = createFileRoute("/account")({
   validateSearch: (s) => accountSearch.parse(s),
@@ -106,7 +106,39 @@ function AccountPage() {
     }
   }
 
-  if (isLoading) return <div className="mx-auto max-w-2xl px-4 py-24 text-center">Loading…</div>;
+  if (isLoading) return (
+    <div className="mx-auto max-w-4xl px-4 py-12 md:px-6">
+      <Skeleton className="h-4 w-24" />
+      <Skeleton className="mt-2 h-8 w-64" />
+      <Skeleton className="mt-1 h-4 w-48" />
+      <div className="mt-12">
+        <Skeleton className="mb-4 h-6 w-32" />
+        <div className="border border-dashed border-ink/30 bg-card p-8">
+          <Skeleton className="h-4 w-full" />
+        </div>
+      </div>
+      <div className="mt-16">
+        <Skeleton className="mb-4 h-6 w-32" />
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4">
+          {[1,2,3,4].map((i) => (
+            <div key={i} className="border border-ink/15 bg-card">
+              <Skeleton className="aspect-square w-full" />
+              <div className="space-y-2 p-3">
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3 w-1/2" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="mt-16">
+        <Skeleton className="mb-4 h-6 w-40" />
+        <div className="border border-dashed border-ink/30 bg-card p-8">
+          <Skeleton className="h-4 w-full" />
+        </div>
+      </div>
+    </div>
+  );
   if (!user) {
     return (
       <div className="mx-auto max-w-md px-4 py-24 text-center">

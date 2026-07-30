@@ -1,17 +1,16 @@
 import { createFileRoute, notFound, Link } from "@tanstack/react-router";
 import { useSuspenseQuery, queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { toast } from "sonner";
-import { Heart } from "lucide-react";
+import { Heart, X } from "lucide-react";
 import { getProduct } from "@/lib/products.functions";
 import type { ProductDTO } from "@/lib/products.functions";
 import { getMe } from "@/lib/auth.functions";
 import { useCart } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/format";
 import { addToWishlist, removeFromWishlist, listWishlist } from "@/lib/wishlist.functions";
-
-const SITE = "https://hmjewellery.pk";
+import { SITE_URL as SITE } from "@/lib/config";
 
 export const Route = createFileRoute("/product/$slug")({
   loader: async ({ context, params }) => {
@@ -120,6 +119,26 @@ function ProductPage() {
     }),
   );
   const [activeImg, setActiveImg] = useState(0);
+  const imgRef = useRef<HTMLDivElement>(null);
+  const [cursorX, setCursorX] = useState(50);
+  const [cursorY, setCursorY] = useState(50);
+  const [isHovering, setIsHovering] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+
+  useEffect(() => {
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setLightboxOpen(false);
+    }
+    if (lightboxOpen) {
+      document.addEventListener("keydown", handleKey);
+      document.body.style.overflow = "hidden";
+    }
+    return () => {
+      document.removeEventListener("keydown", handleKey);
+      document.body.style.overflow = "";
+    };
+  }, [lightboxOpen]);
+
   const add = useCart((s) => s.add);
   const getMeFn = useServerFn(getMe);
   const { data: user } = useQuery({
@@ -176,11 +195,32 @@ function ProductPage() {
 
       <div className="grid gap-12 md:grid-cols-2">
         <div>
-          <div className="aspect-square overflow-hidden border border-ink/20">
+          <div
+            ref={imgRef}
+            className="aspect-square overflow-hidden border border-ink/20 md:cursor-crosshair"
+            onMouseMove={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              setCursorX(((e.clientX - rect.left) / rect.width) * 100);
+              setCursorY(((e.clientY - rect.top) / rect.height) * 100);
+            }}
+            onMouseEnter={() => setIsHovering(true)}
+            onMouseLeave={() => {
+              setIsHovering(false);
+              setCursorX(50);
+              setCursorY(50);
+            }}
+            onClick={() => {
+              if (window.innerWidth < 768) setLightboxOpen(true);
+            }}
+          >
             <img
               src={product.images[activeImg]}
               alt={product.name}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-cover transition-transform duration-200 will-change-transform"
+              style={{
+                transformOrigin: `${cursorX}% ${cursorY}%`,
+                transform: isHovering ? "scale(2.5)" : "scale(1)",
+              }}
             />
           </div>
           {product.images.length > 1 ? (
@@ -252,6 +292,28 @@ function ProductPage() {
           </div>
         </div>
       </div>
+
+      {lightboxOpen ? (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-ink/90 p-4"
+          onClick={() => setLightboxOpen(false)}
+        >
+          <button
+            onClick={() => setLightboxOpen(false)}
+            className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-ink/50 text-ivory transition-colors hover:bg-gold"
+            aria-label="Close preview"
+          >
+            <X className="h-6 w-6" />
+          </button>
+          <img
+            src={product.images[activeImg]}
+            alt={product.name}
+            className="max-h-[90vh] max-w-[90vw] object-contain select-none"
+            onClick={(e) => e.stopPropagation()}
+            draggable={false}
+          />
+        </div>
+      ) : null}
     </div>
   );
 }

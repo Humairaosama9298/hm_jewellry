@@ -1,12 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { requireUser } from "@/lib/auth-helpers";
 
 export const addToWishlist = createServerFn({ method: "POST" })
   .validator((d) => z.object({ productId: z.string() }).parse(d))
   .handler(async ({ data }) => {
-    const { getCurrentUser } = await import("@/server/session.server");
-    const user = await getCurrentUser();
-    if (!user) throw new Error("You must be signed in.");
+    const user = await requireUser();
     const { prisma } = await import("@/server/db.server");
     await prisma.wishlistItem.create({
       data: { userId: user.id, productId: data.productId },
@@ -20,9 +19,7 @@ export const addToWishlist = createServerFn({ method: "POST" })
 export const removeFromWishlist = createServerFn({ method: "POST" })
   .validator((d) => z.object({ productId: z.string() }).parse(d))
   .handler(async ({ data }) => {
-    const { getCurrentUser } = await import("@/server/session.server");
-    const user = await getCurrentUser();
-    if (!user) throw new Error("You must be signed in.");
+    const user = await requireUser();
     const { prisma } = await import("@/server/db.server");
     await prisma.wishlistItem.deleteMany({
       where: { userId: user.id, productId: data.productId },

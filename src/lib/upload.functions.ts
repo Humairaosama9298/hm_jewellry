@@ -1,16 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { put } from "@vercel/blob";
+import { requireAdmin } from "@/lib/auth-helpers";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"] as const;
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
-
-async function requireAdmin() {
-  const { getCurrentUser } = await import("@/server/session.server");
-  const user = await getCurrentUser();
-  if (!user || user.role !== "ADMIN") throw new Error("Forbidden");
-  return user;
-}
 
 const uploadSchema = z.object({
   images: z

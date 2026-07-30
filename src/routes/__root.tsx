@@ -13,9 +13,12 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { SITE_URL } from "@/lib/config";
 import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { Toaster } from "sonner";
+import { WhatsAppButton } from "@/components/site/WhatsAppButton";
+import { NavigationProgress } from "@/components/site/NavigationProgress";
 
 function NotFoundComponent() {
   return (
@@ -60,8 +63,6 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   );
 }
 
-const SITE_URL = "https://hmjewellery.pk";
-
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: (ctx: any) => {
     const path = ((ctx?.location?.pathname ?? "/") + (ctx?.location?.search ?? "")) || "/";
@@ -69,17 +70,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       meta: [
         { charSet: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1" },
-        { title: "HM Jewellery — Timeless fine jewellery" },
+        { title: "HM Jewellery — Timeless Fashion Jewellery" },
         {
           name: "description",
           content:
-            "HM Jewellery — hand-finished rings, necklaces, earrings, bracelets and watches in gold, silver, platinum and diamond.",
+            "HM Jewellery — Beautifully Designed rings, necklaces, earrings, bracelets and watches. Timeless pieces for every occasion.",
         },
-        { property: "og:title", content: "HM Jewellery — Timeless fine jewellery" },
+        { property: "og:title", content: "HM Jewellery — Timeless Fashion Jewellery" },
         {
           property: "og:description",
           content:
-            "HM Jewellery — hand-finished rings, necklaces, earrings, bracelets and watches in gold, silver, platinum and diamond.",
+            "HM Jewellery — Beautifully Designed rings, necklaces, earrings, bracelets and watches. Timeless pieces for every occasion.",
         },
         { property: "og:type", content: "website" },
         { property: "og:site_name", content: "HM Jewellery" },
@@ -88,11 +89,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { property: "og:image:width", content: "400" },
         { property: "og:image:height", content: "400" },
         { name: "twitter:card", content: "summary_large_image" },
-        { name: "twitter:title", content: "HM Jewellery — Timeless fine jewellery" },
+        { name: "twitter:title", content: "HM Jewellery — Timeless Fashion Jewellery" },
         {
           name: "twitter:description",
           content:
-            "HM Jewellery — hand-finished rings, necklaces, earrings, bracelets and watches in gold, silver, platinum and diamond.",
+            "HM Jewellery — Beautifully Designed rings, necklaces, earrings, bracelets and watches. Timeless pieces for every occasion.",
         },
         { name: "twitter:image", content: `${SITE_URL}/images/logo.png` },
         { name: "robots", content: "index, follow" },
@@ -179,6 +180,7 @@ function RootComponent() {
   const isAdmin = pathname.startsWith("/admin");
   return (
     <QueryClientProvider client={queryClient}>
+      <NavigationProgress />
       <div className="flex min-h-screen flex-col">
         {isAdmin ? null : <Header />}
         <main className="flex-1">
@@ -186,6 +188,7 @@ function RootComponent() {
         </main>
         {isAdmin ? null : <Footer />}
       </div>
+      {isAdmin ? null : <WhatsAppButton />}
       <Toaster position="bottom-right" richColors />
     </QueryClientProvider>
   );

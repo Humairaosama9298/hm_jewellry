@@ -3,6 +3,7 @@ import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { listProducts, listCategories, listMaterials } from "@/lib/products.functions";
 import { ShopView } from "./shop.index";
 import { z } from "zod";
+import { SITE_URL as SITE } from "@/lib/config";
 
 const catSearchSchema = z.object({
   search: z.string().optional(),
@@ -17,8 +18,6 @@ const catSearchSchema = z.object({
   ),
   sort: z.enum(["newest", "price-asc", "price-desc"]).optional(),
 });
-
-const SITE = "https://hmjewellery.pk";
 
 const productsQuery = (
   category: string,
@@ -40,7 +39,7 @@ export const Route = createFileRoute("/shop/$category")({
   head: ({ params }) => {
     const name = params.category.charAt(0).toUpperCase() + params.category.slice(1);
     const title = `${name} — Shop HM Jewellery`;
-    const description = `Browse our collection of ${params.category} at HM Jewellery. Hand-crafted fine jewellery in gold, silver and diamond.`;
+    const description = `Browse our collection of ${params.category} at HM Jewellery. Carefully Crafted Fashion Jewellery for every occasion.`;
     return {
       meta: [
         { title },

@@ -9,6 +9,7 @@ import {
   AccordionTrigger,
   AccordionContent,
 } from "@/components/ui/accordion";
+import { SITE_URL as SITE } from "@/lib/config";
 
 const featuredQuery = queryOptions({
   queryKey: ["products", "featured"],
@@ -19,29 +20,27 @@ const categoriesQuery = queryOptions({
   queryFn: () => listCategories(),
 });
 
-const SITE = "https://hmjewellery.pk";
-
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "HM Jewellery — Timeless Fine Jewellery in Lahore" },
+      { title: "HM Jewellery — Timeless Fashion Jewellery in Lahore" },
       {
         name: "description",
         content:
-          "Discover premium imported jewellery at HM Jewellery in Lahore. Hand-finished rings, necklaces, earrings and watches in gold, silver, platinum and diamond.",
+          "Discover the latest fashion jewellery at HM Jewellery in Lahore. Beautifully designed rings, necklaces, earrings and watches. Timeless pieces for every occasion.",
       },
-      { property: "og:title", content: "HM Jewellery — Timeless Fine Jewellery in Lahore" },
+      { property: "og:title", content: "HM Jewellery — Timeless Fashion Jewellery in Lahore" },
       {
         property: "og:description",
         content:
-          "Discover premium imported jewellery at HM Jewellery in Lahore. Hand-finished rings, necklaces, earrings and watches.",
+          "Discover the latest fashion jewellery at HM Jewellery in Lahore. Beautifully designed rings, necklaces, earrings and watches.",
       },
       { property: "og:url", content: `${SITE}/` },
-      { name: "twitter:title", content: "HM Jewellery — Timeless Fine Jewellery in Lahore" },
+      { name: "twitter:title", content: "HM Jewellery — Timeless Fashion Jewellery in Lahore" },
       {
         name: "twitter:description",
         content:
-          "Discover premium imported jewellery at HM Jewellery in Lahore. Hand-finished rings, necklaces, earrings and watches.",
+          "Discover the latest fashion jewellery at HM Jewellery in Lahore. Beautifully designed rings, necklaces, earrings and watches.",
       },
     ],
     links: [{ rel: "canonical", href: `${SITE}/` }],
@@ -86,26 +85,18 @@ export const Route = createFileRoute("/")({
             },
             {
               "@type": "Question",
-              name: "Are your products authentic?",
+              name: "What kind of jewellery do you offer?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Absolutely. Every piece comes with a certificate of authenticity and, where applicable, independent gemstone grading reports. All our metals are hallmarked and every diamond is conflict-free and traceable to its source.",
+                text: "We offer high-quality fashion jewellery designed for everyday wear and special occasions. Every piece is carefully selected to provide stylish designs, excellent finishing, and great value.",
               },
             },
             {
               "@type": "Question",
-              name: "Can I track my order?",
+              name: "How should I care for my jewellery?",
               acceptedAnswer: {
                 "@type": "Answer",
-                text: "Yes, once your order is dispatched you will receive a tracking link via email and SMS. You can monitor your package in real time from dispatch to delivery.",
-              },
-            },
-            {
-              "@type": "Question",
-              name: "How do I contact support?",
-              acceptedAnswer: {
-                "@type": "Answer",
-                text: "You can reach our client advisors via email at support@hmjewellery.com, by phone at +92 300 1234567, or through the live chat feature on our website. We are available Monday through Saturday, 9 AM to 8 PM.",
+                text: "To keep your jewellery looking its best, avoid contact with water, perfume, and harsh chemicals. Store pieces separately in a soft pouch or box. For light cleaning, gently wipe with a soft dry cloth. For any concerns, contact us at +92 335 1799981.",
               },
             },
           ],
@@ -146,15 +137,15 @@ function HomePage() {
             </div>
 
             <h1 className="font-serif text-4xl leading-[1.1] text-white sm:text-5xl md:text-7xl">
-              Imported
+              Latest
               <br />
-              <span className="text-[#C89B3C]">Luxury</span>
+              <span className="text-[#C89B3C]">Elegant</span>
               <br />
               Jewellery
             </h1>
 
             <p className="max-w-lg text-base leading-relaxed text-[#F3F3F3] sm:text-lg">
-              Discover premium imported jewellery crafted with timeless elegance, exceptional
+              Discover the latest fashion jewellery crafted with timeless elegance, exceptional
               quality, and refined craftsmanship. Find the perfect piece for every celebration.
             </p>
 
@@ -198,7 +189,7 @@ function HomePage() {
               </div>
               <h3 className="mt-4 font-serif text-lg">Premium Quality</h3>
               <p className="mt-1.5 max-w-45 text-xs leading-relaxed text-muted-foreground">
-                Ethically sourced materials and traceable gemstones of the highest standard.
+                Quality materials, carefully selected for every piece we create.
               </p>
             </div>
 
@@ -259,6 +250,7 @@ function HomePage() {
           {featured.map((p) => (
             <ProductCard
               key={p.id}
+              id={p.id}
               slug={p.slug}
               name={p.name}
               price={p.price}
@@ -292,27 +284,27 @@ function HomePage() {
           {[
             {
               name: "Ayesha Khan",
-              text: "Absolutely stunning piece. The craftsmanship is exceptional and the gold has a beautiful, warm lustre that photographs don't do justice. Arrived in elegant packaging.",
+              text: "Quality bohat achi hai, ring bilkul pictures jaisi thi. Colour bhi perfect hai. Highly recommended!",
             },
             {
               name: "Fatima Ahmed",
-              text: "Bought this as an anniversary gift and my wife was speechless. The diamond clarity is remarkable for the price point. Will definitely be returning for more.",
+              text: "Anniversary gift ke liye liya tha aur wife bohat khush hui. Packaging itni elegant thi ke gift karne mein bohat acha laga.",
             },
             {
               name: "Maryam Ali",
-              text: "The attention to detail is what sets HM apart. Every link is perfectly finished, the clasp feels secure, and the weight is exactly what you'd expect from fine jewellery.",
+              text: "Bracelet ka weight aur finishing dono top-notch hai. Har link perfectly finished hai, bohat premium feel hai.",
             },
             {
               name: "Hafsa Malik",
-              text: "Excellent customer service throughout. They helped me choose the perfect setting and resized it within a day. The quality exceeds my expectations.",
+              text: "Customer support ne ring resize karne mein bohat help ki, ek hi din mein kaam ho gaya. Har sawal ka time par jawab mila.",
             },
             {
               name: "Zainab Sheikh",
-              text: "Premium quality at a fair price. The certificate of authenticity and appraisal documentation gave me full confidence in my purchase. Highly recommended.",
+              text: "Ye designs real mein aur bhi zyada beautiful hain. Quality dekh ke confidence agaya purchase mein.",
             },
             {
               name: "Sara Noor",
-              text: "My third purchase from HM and they never disappoint. The consistency in quality, the beautiful presentation, and the thoughtful handwritten note make every unboxing special.",
+              text: "Teen baar order kiya hai aur har baar quality consistently achi hai. Handwritten note ne unboxing ko special bana diya.",
             },
           ].map((r, i) => (
             <div
@@ -358,10 +350,9 @@ function HomePage() {
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-ink/15 bg-background transition-all duration-300 group-hover:border-gold group-hover:shadow-lg group-hover:shadow-gold/10">
                 <BadgeCheck className="h-6 w-6 text-ink/60 transition-colors duration-300 group-hover:text-gold" />
               </div>
-              <h3 className="mt-5 font-serif text-xl">Certified Materials</h3>
+              <h3 className="mt-5 font-serif text-xl">Quality Materials</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Every gemstone and metal is ethically sourced and independently certified for
-                authenticity and quality.
+                Every piece is quality checked to ensure the best finish and lasting wear.
               </p>
             </div>
 
@@ -371,8 +362,8 @@ function HomePage() {
               </div>
               <h3 className="mt-5 font-serif text-xl">Expert Craftsmanship</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Hand-finished by master artisans with decades of experience in fine jewellery
-                making.
+                Beautifully designed by skilled artisans with a passion for creating elegant
+                jewellery.
               </p>
             </div>
 
@@ -428,7 +419,7 @@ function HomePage() {
             <AccordionContent className="pb-5 text-sm leading-relaxed text-muted-foreground">
               Domestic orders within Pakistan typically arrive within 3&ndash;5 business days.
               International orders take 7&ndash;14 business days depending on the destination. All
-              orders are shipped fully insured with real-time tracking.
+              orders are shipped fully insured.
             </AccordionContent>
           </AccordionItem>
 
@@ -445,37 +436,23 @@ function HomePage() {
 
           <AccordionItem value="item-3" className="border-b border-ink/15">
             <AccordionTrigger className="py-5 font-serif text-lg text-ink hover:text-gold hover:no-underline">
-              Are your products authentic?
+              What kind of jewellery do you offer?
             </AccordionTrigger>
             <AccordionContent className="pb-5 text-sm leading-relaxed text-muted-foreground">
-              Absolutely. Every piece comes with a certificate of authenticity and, where
-              applicable, independent gemstone grading reports. All our metals are hallmarked and
-              every diamond is conflict-free and traceable to its source.
+              We offer high-quality fashion jewellery designed for everyday wear and special
+              occasions. Every piece is carefully selected to provide stylish designs, excellent
+              finishing, and great value.
             </AccordionContent>
           </AccordionItem>
 
           <AccordionItem value="item-4" className="border-b border-ink/15">
             <AccordionTrigger className="py-5 font-serif text-lg text-ink hover:text-gold hover:no-underline">
-              Can I track my order?
+              How should I care for my jewellery?
             </AccordionTrigger>
             <AccordionContent className="pb-5 text-sm leading-relaxed text-muted-foreground">
-              Yes, once your order is dispatched you will receive a tracking link via email and SMS.
-              You can monitor your package in real time from dispatch to delivery. For assistance,
-              our support team is always available.
-            </AccordionContent>
-          </AccordionItem>
-
-          <AccordionItem value="item-5" className="border-b border-ink/15">
-            <AccordionTrigger className="py-5 font-serif text-lg text-ink hover:text-gold hover:no-underline">
-              How do I contact support?
-            </AccordionTrigger>
-            <AccordionContent className="pb-5 text-sm leading-relaxed text-muted-foreground">
-              You can reach our client advisors via email at{" "}
-              <a href="mailto:support@hmjewellery.com" className="text-gold hover:underline">
-                support@hmjewellery.com
-              </a>
-              , by phone at +92 300 1234567, or through the live chat feature on our website. We are
-              available Monday through Saturday, 9 AM to 8 PM.
+              To keep your jewellery looking its best, avoid contact with water, perfume, and harsh
+              chemicals. Store pieces separately in a soft pouch or box. For light cleaning, gently
+              wipe with a soft dry cloth. For any concerns, contact us at +92 335 1799981.
             </AccordionContent>
           </AccordionItem>
         </Accordion>
@@ -487,7 +464,7 @@ function HomePage() {
           <div>
             <p className="font-serif text-xl">Ethically sourced</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Recycled metals & traceable stones.
+              Beautiful designs & lasting quality.
             </p>
           </div>
           <div>

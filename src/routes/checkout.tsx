@@ -7,8 +7,9 @@ import { getMe } from "@/lib/auth.functions";
 import { createOrder } from "@/lib/orders.functions";
 import { useCart } from "@/lib/cart-store";
 import { formatPrice } from "@/lib/format";
-
-const SITE = "https://hmjewellery.pk";
+import { SITE_URL as SITE } from "@/lib/config";
+import { Skeleton } from "@/components/ui/skeleton";
+import { listAddresses } from "@/lib/addresses.functions";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -45,8 +46,15 @@ function CheckoutPage() {
   const getMeFn = useServerFn(getMe);
   const { data: user, isLoading } = useQuery({ queryKey: ["me"], queryFn: () => getMeFn() });
   const createOrderFn = useServerFn(createOrder);
+  const listAddrFn = useServerFn(listAddresses);
+  const { data: addresses } = useQuery({
+    queryKey: ["addresses"],
+    queryFn: () => listAddrFn(),
+    enabled: !!user,
+  });
 
   const [submitting, setSubmitting] = useState(false);
+  const [selectedAddrId, setSelectedAddrId] = useState("");
   const [form, setForm] = useState({
     fullName: user?.name ?? "",
     line1: "",
@@ -58,7 +66,41 @@ function CheckoutPage() {
   });
 
   if (isLoading) {
-    return <div className="mx-auto max-w-md px-4 py-24 text-center">Loading…</div>;
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-12 md:px-6">
+        <Skeleton className="mb-8 h-9 w-40" />
+        <div className="grid gap-12 md:grid-cols-[1fr_360px]">
+          <div className="space-y-8">
+            <section>
+              <Skeleton className="mb-4 h-7 w-24" />
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Skeleton className="h-10 sm:col-span-2" />
+                <Skeleton className="h-10 sm:col-span-2" />
+                <Skeleton className="h-10" />
+                <Skeleton className="h-10" />
+                <Skeleton className="h-10" />
+                <Skeleton className="h-10" />
+              </div>
+            </section>
+            <section>
+              <Skeleton className="mb-4 h-7 w-20" />
+              <Skeleton className="h-16 w-full" />
+            </section>
+          </div>
+          <aside className="border border-ink/20 bg-card p-6">
+            <Skeleton className="h-6 w-28" />
+            <div className="mt-4 space-y-3">
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-3/4" />
+            </div>
+            <Skeleton className="mt-4 h-px w-full" />
+            <Skeleton className="mt-4 h-5 w-full" />
+            <Skeleton className="mt-6 h-12 w-full" />
+          </aside>
+        </div>
+      </div>
+    );
   }
   if (!user) {
     return (
@@ -112,6 +154,40 @@ function CheckoutPage() {
         <div className="space-y-8">
           <section>
             <h2 className="mb-4 font-serif text-2xl">Shipping</h2>
+            {addresses && addresses.length > 0 ? (
+              <div className="mb-6">
+                <label className="mb-1 block text-xs uppercase tracking-wider text-muted-foreground">
+                  Saved address
+                </label>
+                <select
+                  value={selectedAddrId}
+                  onChange={(e) => {
+                    const id = e.target.value;
+                    setSelectedAddrId(id);
+                    const a = addresses.find((addr) => addr.id === id);
+                    if (a) {
+                      setForm({
+                        ...form,
+                        line1: a.line1,
+                        line2: a.line2,
+                        city: a.city,
+                        state: a.state,
+                        postalCode: a.postalCode,
+                        country: a.country,
+                      });
+                    }
+                  }}
+                  className="w-full border border-ink/30 bg-ivory px-3 py-2 text-sm outline-none focus:border-gold"
+                >
+                  <option value="">Select a saved address</option>
+                  {addresses.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.line1}, {a.city}, {a.state} {a.postalCode}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Full name" v={form.fullName} on={(v) => setForm({ ...form, fullName: v })} />
               <Field label="Address line 1" v={form.line1} on={(v) => setForm({ ...form, line1: v })} className="sm:col-span-2" />

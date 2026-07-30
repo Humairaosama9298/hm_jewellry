@@ -32,11 +32,11 @@ export function Footer() {
             <img
               src="/images/logo.png"
               alt="HM Jewellery Logo"
-              className="h-14 md:h-16 w-auto"
+              className="h-16 w-auto md:h-[72px] lg:h-20"
             />
           </Link>
           <p className="mt-3 text-sm text-muted-foreground">
-            Timeless pieces, hand-finished for the moments that matter.
+            Timeless pieces, beautifully designed for the moments that matter.
           </p>
         </div>
         <div>

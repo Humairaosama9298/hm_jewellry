@@ -33,6 +33,8 @@ dist-ssr
 prisma/generated/
 .env
 .env.local
+.env.*
+!.env.example
 *.afterpull
 
 # Temp / dev files
