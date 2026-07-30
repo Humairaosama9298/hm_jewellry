@@ -288,7 +288,7 @@ function ProductPage() {
           <div className="mt-12 space-y-3 border-t border-ink/15 pt-6 text-sm text-muted-foreground">
             <p>Complimentary insured shipping worldwide.</p>
             <p>Presented in HM Jewellery signature packaging.</p>
-            <p>Lifetime cleaning and complimentary first resize.</p>
+            <p>Easy 7-day exchange &amp; lifetime care.</p>
           </div>
         </div>
       </div>

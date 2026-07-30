@@ -222,6 +222,7 @@ function AdminProducts() {
               </label>
               <label className="text-sm sm:col-span-2">
                 <span className="mb-1 block text-xs uppercase tracking-wider text-muted-foreground">Images</span>
+                <p className="mt-1 mb-2 text-xs text-ink/60">Recommended: Square image (1500 × 1500 px)<br />Minimum: 1200 × 1200 px<br />Formats: JPG, PNG, WebP, AVIF<br />Max size: 5 MB per image (up to 10 images)</p>
                 <div className="flex flex-wrap gap-3">
                   {editing.images.map((img, i) => (
                     <div key={i} className="group relative h-24 w-24 overflow-hidden border border-ink/20">
