@@ -1,7 +1,8 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { getMe } from "@/lib/auth.functions";
 import { createOrder } from "@/lib/orders.functions";
@@ -55,8 +56,20 @@ function CheckoutPage() {
 
   const [submitting, setSubmitting] = useState(false);
   const [selectedAddrId, setSelectedAddrId] = useState("");
+  const [placedOrder, setPlacedOrder] = useState<{
+    id: string;
+    total: number;
+    paymentMethod: string;
+    paymentStatus: string;
+    customerName: string;
+    phone: string;
+    address: string;
+    city: string;
+  } | null>(null);
+
   const [form, setForm] = useState({
     fullName: user?.name ?? "",
+    phone: "",
     line1: "",
     line2: "",
     city: "",
@@ -64,6 +77,12 @@ function CheckoutPage() {
     postalCode: "",
     country: "Pakistan",
   });
+
+  useEffect(() => {
+    if (user?.name && !form.fullName) {
+      setForm((prev) => ({ ...prev, fullName: user.name }));
+    }
+  }, [user]);
 
   if (isLoading) {
     return (
@@ -102,21 +121,67 @@ function CheckoutPage() {
       </div>
     );
   }
-  if (!user) {
+  if (placedOrder) {
     return (
-      <div className="mx-auto max-w-md px-4 py-24 text-center">
-        <h1 className="font-serif text-3xl">Please sign in to check out</h1>
-        <div className="mt-6 flex justify-center gap-3">
-          <Link to="/auth/login" className="border border-ink bg-ink px-6 py-3 text-sm uppercase tracking-wider text-ivory">
-            Sign in
-          </Link>
-          <Link to="/auth/register" className="border border-ink px-6 py-3 text-sm uppercase tracking-wider">
-            Register
-          </Link>
+      <div className="mx-auto max-w-2xl px-4 py-16 md:px-6">
+        <div className="border border-gold/40 bg-card p-8 md:p-12 text-center">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-gold/10 text-gold">
+            <CheckCircle2 className="h-8 w-8" />
+          </div>
+          <p className="text-xs uppercase tracking-[0.3em] text-gold">Order Confirmed</p>
+          <h1 className="mt-2 font-serif text-3xl md:text-4xl">Thank you for your order</h1>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Your order <span className="font-mono font-medium text-ink">#{placedOrder.id.slice(0, 8).toUpperCase()}</span> has been placed successfully.
+          </p>
+
+          <div className="mt-8 divide-y divide-ink/10 border-y border-ink/15 text-left text-sm">
+            <div className="flex justify-between py-3">
+              <span className="text-muted-foreground">Recipient</span>
+              <span className="font-medium">{placedOrder.customerName}</span>
+            </div>
+            <div className="flex justify-between py-3">
+              <span className="text-muted-foreground">Phone number</span>
+              <span className="font-medium">{placedOrder.phone}</span>
+            </div>
+            <div className="flex justify-between py-3">
+              <span className="text-muted-foreground">Delivery address</span>
+              <span className="font-medium text-right">{placedOrder.address}, {placedOrder.city}</span>
+            </div>
+            <div className="flex justify-between py-3">
+              <span className="text-muted-foreground">Payment method</span>
+              <span className="font-medium">Cash on Delivery</span>
+            </div>
+            <div className="flex justify-between py-3 font-medium text-base">
+              <span>Total amount</span>
+              <span className="text-gold">{formatPrice(placedOrder.total)}</span>
+            </div>
+          </div>
+
+          <p className="mt-6 text-xs text-muted-foreground">
+            We will contact you at <span className="font-medium text-ink">{placedOrder.phone}</span> to confirm your delivery.
+          </p>
+
+          <div className="mt-8 flex flex-col sm:flex-row justify-center gap-3">
+            <Link
+              to="/shop"
+              className="border border-ink bg-ink px-8 py-3 text-sm uppercase tracking-wider text-ivory hover:bg-transparent hover:text-ink transition-colors"
+            >
+              Continue shopping
+            </Link>
+            {user ? (
+              <Link
+                to="/account"
+                className="border border-ink/30 px-6 py-3 text-sm uppercase tracking-wider hover:border-ink transition-colors"
+              >
+                View in account
+              </Link>
+            ) : null}
+          </div>
         </div>
       </div>
     );
   }
+
   if (items.length === 0) {
     return (
       <div className="mx-auto max-w-md px-4 py-24 text-center">
@@ -138,8 +203,17 @@ function CheckoutPage() {
         },
       });
       clear();
-      toast.success("Order placed");
-      router.navigate({ to: "/account", search: { placed: order.id } as any });
+      setPlacedOrder({
+        id: order.id,
+        total: order.total,
+        paymentMethod: order.paymentMethod,
+        paymentStatus: order.paymentStatus,
+        customerName: form.fullName,
+        phone: form.phone,
+        address: form.line1,
+        city: form.city,
+      });
+      toast.success("Order placed successfully");
     } catch (err: any) {
       toast.error(err?.message ?? "Could not place order");
     } finally {
@@ -154,6 +228,14 @@ function CheckoutPage() {
         <div className="space-y-8">
           <section>
             <h2 className="mb-4 font-serif text-2xl">Shipping</h2>
+            {!user ? (
+              <div className="mb-6 flex items-center justify-between border border-ink/10 bg-ivory p-4 text-xs text-muted-foreground">
+                <span>Ordering as guest. No account required.</span>
+                <Link to="/auth/login" className="font-medium text-ink underline hover:text-gold">
+                  Sign in
+                </Link>
+              </div>
+            ) : null}
             {addresses && addresses.length > 0 ? (
               <div className="mb-6">
                 <label className="mb-1 block text-xs uppercase tracking-wider text-muted-foreground">
@@ -169,7 +251,7 @@ function CheckoutPage() {
                       setForm({
                         ...form,
                         line1: a.line1,
-                        line2: a.line2,
+                        line2: a.line2 ?? "",
                         city: a.city,
                         state: a.state,
                         postalCode: a.postalCode,
@@ -189,13 +271,59 @@ function CheckoutPage() {
               </div>
             ) : null}
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Full name" v={form.fullName} on={(v) => setForm({ ...form, fullName: v })} />
-              <Field label="Address line 1" v={form.line1} on={(v) => setForm({ ...form, line1: v })} className="sm:col-span-2" />
-              <Field label="Address line 2 (optional)" v={form.line2} on={(v) => setForm({ ...form, line2: v })} required={false} className="sm:col-span-2" />
-              <Field label="City" v={form.city} on={(v) => setForm({ ...form, city: v })} />
-              <Field label="State / County" v={form.state} on={(v) => setForm({ ...form, state: v })} />
-              <Field label="Postal code" v={form.postalCode} on={(v) => setForm({ ...form, postalCode: v })} />
-              <Field label="Country" v={form.country} on={(v) => setForm({ ...form, country: v })} />
+              <Field
+                label="Full name"
+                v={form.fullName}
+                on={(v) => setForm({ ...form, fullName: v })}
+                placeholder="e.g. Ayesha Khan"
+              />
+              <Field
+                label="Phone number"
+                v={form.phone}
+                on={(v) => setForm({ ...form, phone: v })}
+                type="tel"
+                placeholder="e.g. 0300 1234567"
+              />
+              <Field
+                label="Street address"
+                v={form.line1}
+                on={(v) => setForm({ ...form, line1: v })}
+                className="sm:col-span-2"
+                placeholder="House / Flat #, Street address, Area"
+              />
+              <Field
+                label="Address line 2 (optional)"
+                v={form.line2}
+                on={(v) => setForm({ ...form, line2: v })}
+                required={false}
+                className="sm:col-span-2"
+                placeholder="Apartment, suite, landmark (optional)"
+              />
+              <Field
+                label="City"
+                v={form.city}
+                on={(v) => setForm({ ...form, city: v })}
+                placeholder="e.g. Karachi"
+              />
+              <Field
+                label="State / Province (optional)"
+                v={form.state}
+                on={(v) => setForm({ ...form, state: v })}
+                required={false}
+                placeholder="e.g. Sindh"
+              />
+              <Field
+                label="Postal code (optional)"
+                v={form.postalCode}
+                on={(v) => setForm({ ...form, postalCode: v })}
+                required={false}
+                placeholder="e.g. 75340"
+              />
+              <Field
+                label="Country"
+                v={form.country}
+                on={(v) => setForm({ ...form, country: v })}
+              />
             </div>
           </section>
           <section>
@@ -249,12 +377,16 @@ function Field({
   on,
   required = true,
   className = "",
+  type = "text",
+  placeholder = "",
 }: {
   label: string;
   v: string;
   on: (v: string) => void;
   required?: boolean;
   className?: string;
+  type?: string;
+  placeholder?: string;
 }) {
   return (
     <label className={`block text-sm ${className}`}>
@@ -262,10 +394,12 @@ function Field({
         {label}
       </span>
       <input
+        type={type}
         value={v}
         onChange={(e) => on(e.target.value)}
         required={required}
-        className="w-full border border-ink/30 bg-ivory px-3 py-2 outline-none focus:border-gold"
+        placeholder={placeholder}
+        className="w-full border border-ink/30 bg-ivory px-3 py-2 outline-none focus:border-gold placeholder:text-muted-foreground/50 text-ink"
       />
     </label>
   );

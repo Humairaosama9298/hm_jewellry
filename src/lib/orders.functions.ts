@@ -3,13 +3,14 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth-helpers";
 
 const addressSchema = z.object({
-  fullName: z.string().trim().min(1).max(100),
-  line1: z.string().trim().min(1).max(200),
+  fullName: z.string().trim().min(1, "Full name is required").max(100),
+  phone: z.string().trim().min(1, "Phone number is required").max(30),
+  line1: z.string().trim().min(1, "Address is required").max(200),
   line2: z.string().trim().max(200).optional().default(""),
-  city: z.string().trim().min(1).max(100),
-  state: z.string().trim().min(1).max(100),
-  postalCode: z.string().trim().min(1).max(20),
-  country: z.string().trim().min(1).max(100),
+  city: z.string().trim().min(1, "City is required").max(100),
+  state: z.string().trim().max(100).optional().default(""),
+  postalCode: z.string().trim().max(20).optional().default(""),
+  country: z.string().trim().max(100).optional().default("Pakistan"),
 });
 
 const PAYMENT_METHODS = ["COD", "JAZZCASH", "EASYPAISA", "BANK_TRANSFER"] as const;
@@ -31,8 +32,7 @@ export const createOrder = createServerFn({ method: "POST" })
   .validator((d) => createOrderSchema.parse(d))
   .handler(async ({ data }) => {
     const { getCurrentUser } = await import("@/server/session.server");
-    const user = await getCurrentUser();
-    if (!user) throw new Error("You must be signed in to check out.");
+    const user = await getCurrentUser().catch(() => null);
     const { prisma } = await import("@/server/db.server");
 
     return await prisma.$transaction(async (tx) => {
@@ -61,15 +61,40 @@ export const createOrder = createServerFn({ method: "POST" })
         };
       });
 
-      const order = await tx.order.create({
-        data: {
-          userId: user.id,
+      let order: { id: string; total: any; paymentMethod: string; paymentStatus: string };
+
+      if (user?.id) {
+        order = await tx.order.create({
+          data: {
+            userId: user.id,
+            total,
+            shippingAddress: data.shippingAddress,
+            paymentMethod: "COD",
+            items: { create: itemsData },
+          },
+        });
+      } else {
+        const orderId = `cm${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+        await tx.$executeRaw`
+          INSERT INTO "Order" ("id", "userId", "status", "total", "shippingAddress", "paymentMethod", "paymentStatus", "createdAt")
+          VALUES (${orderId}, NULL, 'PENDING'::"OrderStatus", ${total}, ${JSON.stringify(data.shippingAddress)}::jsonb, 'COD'::"PaymentMethod", 'PENDING'::"PaymentStatus", NOW())
+        `;
+
+        for (const item of itemsData) {
+          const itemId = `cm${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+          await tx.$executeRaw`
+            INSERT INTO "OrderItem" ("id", "orderId", "productId", "quantity", "priceAtPurchase")
+            VALUES (${itemId}, ${orderId}, ${item.productId}, ${item.quantity}, ${item.priceAtPurchase})
+          `;
+        }
+
+        order = {
+          id: orderId,
           total,
-          shippingAddress: data.shippingAddress,
           paymentMethod: "COD",
-          items: { create: itemsData },
-        },
-      });
+          paymentStatus: "PENDING",
+        };
+      }
 
       for (const item of data.items) {
         await tx.product.update({
@@ -124,8 +149,8 @@ export const adminListOrders = createServerFn({ method: "GET" }).handler(async (
     paymentStatus: o.paymentStatus,
     createdAt: o.createdAt.toISOString(),
     itemCount: o.items.length,
-    customerName: o.user.name,
-    customerEmail: o.user.email,
+    customerName: o.user?.name ?? (o.shippingAddress as any)?.fullName ?? "Guest Customer",
+    customerEmail: o.user?.email ?? (o.shippingAddress as any)?.phone ?? "Guest",
   }));
 });
 
